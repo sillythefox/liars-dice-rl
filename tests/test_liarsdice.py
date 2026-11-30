@@ -93,3 +93,15 @@ def test_mcts_returns_legal_actions():
     rng = np.random.default_rng(0)
     for mask in (0, 1 << 3, (1 << 3) | (1 << 9)):
         assert m(5, mask, rng) in LEGAL[mask]
+
+
+def test_mcts_belief_reads_bids():
+    uniform = DeterminizedMCTS(belief="uniform")
+    model = DeterminizedMCTS(belief="model")
+    assert uniform.guess_weights(1 << 3) == [1.0] * 6
+    w = model.guess_weights(1 << 3)
+    assert max(range(6), key=lambda i: w[i]) == 3
+    assert model.guess_weights(0) == [1.0] * 6
+    rng = np.random.default_rng(0)
+    small = DeterminizedMCTS(n_determinizations=2, iterations=30, belief="model")
+    assert small(2, 1 << 3, rng) in LEGAL[1 << 3]

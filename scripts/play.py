@@ -26,6 +26,8 @@ ROOT = os.path.join(os.path.dirname(__file__), "..")
 def load(name):
     if name == "mcts":
         return DeterminizedMCTS()
+    if name == "mcts_model":
+        return DeterminizedMCTS(belief="model")
     if name == "random":
         return TabularPolicy.uniform()
     if name.startswith("bot_"):

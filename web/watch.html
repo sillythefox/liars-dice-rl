@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Watch two Liar's Dice agents play</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="mark" href="index.html">Liar's Dice, one die each</a>
+  <nav><a href="index.html">Play</a><a href="watch.html" aria-current="page">Watch</a><a href="results.html">Results</a><a href="about.html">About</a></nav>
+</header>
+
+<main class="layout">
+  <section class="felt">
+    <h2>Seat 1 opens the hand. Seats swap every hand.</h2>
+    <div class="seat">
+      <div class="diebox" id="die0"></div>
+      <div class="who"><b id="name0"></b>seat 1</div>
+    </div>
+
+    <div class="claims" id="claims"></div>
+    <div class="result" id="result"></div>
+
+    <div class="seat">
+      <div class="diebox" id="die1"></div>
+      <div class="who"><b id="name1"></b>seat 2</div>
+    </div>
+
+    <div class="actions" style="margin-top:1.2rem">
+      <button id="dealBtn">Roll</button>
+      <button id="stepBtn">Next move</button>
+      <button id="finishBtn">Play out the hand</button>
+      <button id="manyBtn">Play 100 hands</button>
+      <label><input type="checkbox" id="peek"> Lift the cups</label>
+    </div>
+  </section>
+
+  <aside class="panel">
+    <h3>Agents</h3>
+    <label for="selA">A</label>
+    <select id="selA"></select>
+    <label for="selB">B</label>
+    <select id="selB"></select>
+
+    <h3>Score</h3>
+    <div class="score" id="score"></div>
+
+    <h3 id="thinkTitle">Thinking</h3>
+    <ul class="prob" id="probs"></ul>
+    <p class="hint" id="note"></p>
+
+    <h3>This hand</h3>
+    <ol class="log" id="log"></ol>
+  </aside>
+</main>
+
+<footer>
+  Yadanshee Parikh and Nirupam &middot; CSE 352, Fall 2026 &middot;
+  <a href="https://github.com/sillythefox/liars-dice-rl">code on GitHub</a>
+</footer>
+<script type="module" src="js/watch.js"></script>
+</body>
+</html>

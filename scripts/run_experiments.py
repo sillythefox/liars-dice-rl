@@ -54,6 +54,8 @@ EXPERIMENTS = {
                               [(f"dets={n}", lambda s, n=n: (DeterminizedMCTS(n_determinizations=n, seed=s), None, 0)) for n in (1, 4, 16)]),
     "mcts_c": ("MCTS: UCB exploration constant c",
                [(f"c={c}", lambda s, c=c: (DeterminizedMCTS(c=c, seed=s), None, 0)) for c in (0.5, 1.4, 3.0)]),
+    "mcts_belief": ("MCTS: uniform guesses vs guesses weighted by the opponent's bids",
+                    [(f"belief={b}", lambda s, b=b: (DeterminizedMCTS(belief=b, seed=s), None, 0)) for b in ("uniform", "model")]),
 }
 
 FIELDS = ["setting", "seed", "episodes", "exploitability", "vs_bluffer", "vs_honest", "vs_caller",
