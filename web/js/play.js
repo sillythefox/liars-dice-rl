@@ -1,5 +1,3 @@
-// Play page: you against one agent. Seats swap every hand.
-
 import { LEGAL, LIAR, actionName, face, liarPayoff, qty, rollDie, toMove } from "./game.js";
 import { fillSelect, loadAgent } from "./agents.js";
 import { dieSVG, logLine, renderClaims, renderProbs, rollAnimation, setDieBox } from "./table.js";
@@ -126,7 +124,7 @@ async function chooseAgent(id) {
   st.agent = await loadAgent(id);
   $("agentHint").textContent = HINTS[id] || "";
   st.score = [0, 0];
-  st.you = 1;   // newHand flips this, so you open the first hand
+  st.you = 1;
   refreshScore();
   newHand();
 }

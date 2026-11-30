@@ -1,8 +1,3 @@
-// Every opponent the site can use, behind one interface:
-//   agent.think(die, mask) -> { dist: probability per action (length 13), note: extra text or "" }
-//   agent.choose(die, mask) -> the action it plays
-// Trained agents come from exports/<id>.json (written by scripts/train.py).
-
 import { FACES, LEGAL, LIAR, scriptedDist } from "./game.js";
 import { MCTS } from "./mcts.js";
 
@@ -20,7 +15,7 @@ export const AGENTS = [
   { id: "random", label: "Random", kind: "random" },
 ];
 
-const tables = new Map();   // id -> promise of the JSON policy
+const tables = new Map();
 
 function sample(dist) {
   let r = Math.random();

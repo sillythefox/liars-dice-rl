@@ -1,6 +1,3 @@
-// Drawing helpers shared by the Play and Watch pages: dice, cups, the claim list,
-// probability bars and the hand log.
-
 import { LIAR, actionName, bidsInOrder, isBluff, toMove } from "./game.js";
 
 const PIPS = {
@@ -23,7 +20,6 @@ const CUP = `<svg class="cup" viewBox="0 0 86 96">
   <path d="M7 94 L79 94" stroke="#000" stroke-width="4"/>
 </svg>`;
 
-// A die with a cup over it. state: "closed" (cup down), "open" (cup lifted).
 export function setDieBox(el, value, state) {
   if (!el.querySelector(".cup")) el.innerHTML = dieSVG(value || 1) + CUP;
   el.querySelector(".die").outerHTML = dieSVG(value || 1);
@@ -31,7 +27,6 @@ export function setDieBox(el, value, state) {
   el.classList.toggle("hidden-die", !value);
 }
 
-// Show random faces for a moment, then settle on the real value.
 export function rollAnimation(el, value, state) {
   return new Promise((resolve) => {
     let ticks = 0;
@@ -47,7 +42,6 @@ export function rollAnimation(el, value, state) {
   });
 }
 
-// The claims made so far. If dice are given, tag each claim as bluff or honest.
 export function renderClaims(el, mask, names, dice, called) {
   const bids = bidsInOrder(mask);
   const last = bids[bids.length - 1];
@@ -64,7 +58,6 @@ export function renderClaims(el, mask, names, dice, called) {
   el.innerHTML = `<div class="current">${cur}</div><ol>${items.join("")}</ol>`;
 }
 
-// Probability bars for an agent's options; `chosen` is highlighted.
 export function renderProbs(el, dist, chosen) {
   const rows = dist
     .map((p, a) => [a, p])

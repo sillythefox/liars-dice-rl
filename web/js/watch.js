@@ -1,5 +1,3 @@
-// Watch page: two agents play each other one move at a time.
-
 import { LIAR, actionName, isBluff, liarPayoff, rollDie, toMove } from "./game.js";
 import { fillSelect, loadAgent } from "./agents.js";
 import { logLine, renderClaims, renderProbs, rollAnimation, setDieBox } from "./table.js";
@@ -87,7 +85,6 @@ async function playOut() {
 }
 
 function playMany(k) {
-  // No animation: just play k hands and add them to the score.
   const before = { ...st.score };
   for (let i = 0; i < k; i++) {
     const seats = st.hand % 2 === 0 ? ["A", "B"] : ["B", "A"];

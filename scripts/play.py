@@ -4,7 +4,7 @@
     python scripts/play.py --watch mcts bot_bluffer         # MCTS vs a scripted bot
     python scripts/play.py --play pg_self                   # you vs an agent
 
-Agent names: any file in models/ (e.g. q_bluffer, pg_self), mcts, mcts_model (reads the bids), random,
+Agent names: any file in models/ (e.g. q_bluffer, pg_self), mcts, random,
 or bot_bluffer / bot_honest / bot_caller. Run scripts/train.py first.
 """
 import argparse

@@ -2,8 +2,7 @@
 
 MCTS from class needs to see the whole state, but the opponent's die is hidden.
 Determinization fixes that by guessing:
-  1. sample a guess for the opponent's die (uniformly at random, or with
-     belief="model" weighted by how well each guess explains the opponent's bids)
+  1. sample a guess for the opponent's die (uniformly at random)
   2. run normal UCT MCTS on that now-fully-visible game
        selection (UCB1) -> expansion -> random rollout -> backpropagation
   3. repeat for n_determinizations guesses, add up the root visit counts,
@@ -30,7 +29,7 @@ class DeterminizedMCTS:
         if belief not in ("uniform", "model"):
             raise ValueError("belief must be 'uniform' or 'model'")
         self.belief = belief
-        self.model_bluff = model_bluff   # guessed opponent model used when belief="model"
+        self.model_bluff = model_bluff
         self.model_call = model_call
         self.n_det = n_determinizations
         self.iters = iterations
@@ -39,16 +38,7 @@ class DeterminizedMCTS:
         self.cache = {} if cache else None   # (die, mask) -> visit distribution
         self.name = name or f"MCTS(det={n_determinizations}, iters={iterations}, c={c}, belief={belief})"
 
-    # ---------- what the opponent's bids say about its die ----------
     def guess_weights(self, mask: int) -> list[float]:
-        """Weight for each possible opponent die g = 1..6.
-
-        uniform: all equal.
-        model:   P(opponent made the bids it made | it holds g), using a scripted
-                 bot (bluff rate model_bluff, call rate model_call) as a guess of
-                 how the opponent plays. Bids go up, so walking the set bits from
-                 low to high replays the history in order.
-        """
         if self.belief == "uniform":
             return [1.0] * NUM_FACES
         opp = 1 - TO_MOVE[mask]
@@ -57,12 +47,12 @@ class DeterminizedMCTS:
         for b in range(NUM_BIDS):
             if not mask >> b & 1:
                 continue
-            if k % 2 == opp:                     # the opponent made bid b
+            if k % 2 == opp:
                 for g in range(1, NUM_FACES + 1):
                     w[g - 1] *= float(scripted_dist(g, before, self.model_bluff, self.model_call)[b])
             before |= 1 << b
             k += 1
-        if sum(w) <= 0:                          # bids the model calls impossible: fall back
+        if sum(w) <= 0:
             return [1.0] * NUM_FACES
         return w
 
@@ -121,7 +111,7 @@ class DeterminizedMCTS:
         total = np.zeros(NUM_ACTIONS)
         weights = self.guess_weights(mask)
         for _ in range(self.n_det):
-            if self.belief == "uniform":                     # the sampled hidden die
+            if self.belief == "uniform":
                 guess = self.rand.randint(1, NUM_FACES)
             else:
                 guess = self.rand.choices(range(1, NUM_FACES + 1), weights=weights)[0]

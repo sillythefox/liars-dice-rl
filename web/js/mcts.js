@@ -1,8 +1,3 @@
-// Determinized MCTS, ported from liarsdice/mcts.py.
-// Guess the opponent's die, run UCT on the now fully visible game, repeat and add up visits.
-// belief "uniform": every guess equally likely. belief "model": weight each guess by how
-// likely the opponent's bids would be if it held that die (a scripted bot as the guessed model).
-
 import { FACES, LEGAL, LIAR, NUM_BIDS, liarPayoff, scriptedDist, seededRandom, toMove } from "./game.js";
 
 export class MCTS {
@@ -23,7 +18,7 @@ export class MCTS {
   }
 
   uct(root, d0, d1) {
-    const N = new Map(), Na = new Map(), Wa = new Map();   // keys: mask, mask*16+action
+    const N = new Map(), Na = new Map(), Wa = new Map();
     for (let i = 0; i < this.iters; i++) {
       let mask = root, value;
       const path = [];
@@ -79,7 +74,6 @@ export class MCTS {
     return FACES;
   }
 
-  // Returns { dist, weights }: share of root visits per action, and the guess weights used.
   think(die, mask) {
     const key = die * 4096 + mask;
     if (this.cache.has(key)) return this.cache.get(key);

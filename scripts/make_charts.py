@@ -1,10 +1,3 @@
-"""Turn results/exp_*.csv and results/training_curves.json into the charts on the website.
-
-    python scripts/make_charts.py          # writes web/charts/*.png
-
-Bars and points are the mean over seeds; error bars are one standard deviation
-across seeds. Needs matplotlib (pip install matplotlib).
-"""
 import csv
 import json
 import os
@@ -19,7 +12,6 @@ from matplotlib.colors import LinearSegmentedColormap  # noqa: E402
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 OUT = os.path.join(ROOT, "web", "charts")
 
-# The site's colours (web/style.css)
 FELT, WOOD, PAPER, INK = "#2e5a44", "#8c5a2f", "#f2ead8", "#000000"
 BOT_COLOURS = {"bluffer": WOOD, "honest": FELT, "caller": "#777777"}
 BOTS = ["bluffer", "honest", "caller"]
@@ -42,7 +34,6 @@ plt.rcParams.update({
 
 
 def load(name):
-    """setting -> {column: array over seeds}, in file order."""
     groups = OrderedDict()
     with open(os.path.join(ROOT, "results", f"exp_{name}.csv")) as f:
         for row in csv.DictReader(f):

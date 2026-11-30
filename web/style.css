@@ -1,4 +1,3 @@
-/* One stylesheet for the whole site. Three colours plus black and white. */
 :root {
   --felt: #2e5a44;
   --wood: #8c5a2f;
@@ -30,7 +29,6 @@ h3 { font-size: 1.1rem; margin-top: 1.2em; }
 
 .num, code, td.n, .prob span { font-family: var(--mono); font-size: 0.86em; }
 
-/* ---------- header / footer ---------- */
 .top {
   display: flex;
   align-items: baseline;
@@ -55,7 +53,6 @@ footer {
   font-size: 0.9rem;
 }
 
-/* ---------- game layout: wide table + narrow side panel ---------- */
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 320px;
@@ -97,7 +94,6 @@ footer {
 
 .result { font-size: 1.25rem; min-height: 1.9rem; margin: 0.4rem 0 0.8rem; }
 
-/* ---------- dice and cups ---------- */
 .diebox { position: relative; width: 150px; height: 96px; flex: none; }
 .diebox svg.die { position: absolute; left: 10px; bottom: 0; width: 66px; height: 66px; }
 .diebox svg.cup {
@@ -111,7 +107,6 @@ footer {
 .die.rolling { animation: wobble 0.12s linear infinite; }
 @keyframes wobble { 0% { transform: rotate(-6deg); } 50% { transform: rotate(5deg); } 100% { transform: rotate(-6deg); } }
 
-/* ---------- buttons and bid grid ---------- */
 button, select {
   font: inherit;
   font-size: 1rem;
@@ -134,7 +129,6 @@ button.liar:hover:not(:disabled) { background: var(--ink); }
 .actions { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
 .felt label { font-size: 0.95rem; }
 
-/* ---------- side panel ---------- */
 .panel { font-size: 0.95rem; }
 .panel h3 { margin-top: 1.4rem; font-size: 1.05rem; border-bottom: 1px solid var(--ink); padding-bottom: 0.15rem; }
 .panel h3:first-child { margin-top: 0; }
@@ -152,7 +146,6 @@ button.liar:hover:not(:disabled) { background: var(--ink); }
 .log { padding-left: 1.3rem; margin: 0.3rem 0; max-height: 300px; overflow-y: auto; }
 .log li { margin: 1px 0; }
 
-/* ---------- reading pages (results, about) ---------- */
 .page { padding: 1.5rem 2rem 0; max-width: 1100px; }
 .page .lede { max-width: 42rem; font-size: 1.12rem; }
 .page p, .page li { max-width: 44rem; }

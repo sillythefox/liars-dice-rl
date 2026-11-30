@@ -1,7 +1,3 @@
-// Rules of one-die-each Liar's Dice, ported from liarsdice/game.py and bots.py.
-// Bid b (0..11) = quantity floor(b/6)+1 of face b%6+1. Action 12 = "Liar!".
-// The bid history is a 12-bit mask; bids only go up, so the mask also gives the order.
-
 export const FACES = 6;
 export const NUM_BIDS = 12;
 export const LIAR = 12;
@@ -37,13 +33,11 @@ export function claimTrue(b, d0, d1) {
   return (d0 === f) + (d1 === f) >= qty(b);
 }
 
-// Payoff to player 0 when the player to move at `mask` calls Liar.
 export function liarPayoff(mask, d0, d1) {
   const callerWins = !claimTrue(lastBid(mask), d0, d1);
   return (toMove(mask) === 0) === callerWins ? 1 : -1;
 }
 
-// Chance bid b is true, seen by someone holding `die` (other die unknown).
 export function pTrueOwn(b, die) {
   const need = qty(b) - (die === face(b) ? 1 : 0);
   if (need <= 0) return 1;
@@ -52,7 +46,6 @@ export function pTrueOwn(b, die) {
 
 export const isBluff = (b, die) => b !== LIAR && pTrueOwn(b, die) < 1;
 
-// The scripted opponents: bluff rate and call rate (same as bots.scripted_dist).
 export function scriptedDist(die, mask, bluff, call) {
   const out = new Array(13).fill(0);
   const L = lastBid(mask);
@@ -79,7 +72,6 @@ export function scriptedDist(die, mask, bluff, call) {
   return out;
 }
 
-// Small seeded random generator (mulberry32) so MCTS runs are repeatable.
 export function seededRandom(seed) {
   let a = seed >>> 0;
   return function () {

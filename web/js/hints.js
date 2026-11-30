@@ -1,4 +1,3 @@
-// One line about each agent, with numbers from results/baseline.json and the experiments.
 export const HINTS = {
   pg_self: "Learned by playing itself 1,000,000 times. The hardest of our agents to exploit (0.25). Bluffs on a third of its opening bids.",
   q_self: "Learned by playing itself. Always picks its highest-valued move, so for a given die it either always bluffs or never does.",
