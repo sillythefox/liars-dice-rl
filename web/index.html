@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play Liar's Dice against our agents</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="mark" href="index.html">Liar's Dice, one die each</a>
+  <nav><a href="index.html" aria-current="page">Play</a><a href="watch.html">Watch</a><a href="results.html">Results</a><a href="about.html">About</a></nav>
+</header>
+
+<main class="layout">
+  <section class="felt">
+    <div class="seat">
+      <div class="diebox" id="oppDie"></div>
+      <div class="who"><b id="oppName">Opponent</b><span id="oppSeat"></span></div>
+    </div>
+
+    <div class="claims" id="claims"></div>
+    <div class="result" id="result"></div>
+
+    <div class="seat">
+      <div class="diebox" id="myDie"></div>
+      <div class="who"><b>You</b><span id="mySeat"></span></div>
+    </div>
+
+    <div class="bidgrid" id="bidgrid"></div>
+    <div class="actions">
+      <button class="liar" id="liarBtn">Call Liar</button>
+      <button id="nextBtn">Next hand</button>
+    </div>
+  </section>
+
+  <aside class="panel">
+    <h3>Opponent</h3>
+    <select id="agentSelect" aria-label="Opponent"></select>
+    <p class="hint" id="agentHint"></p>
+    <label><input type="checkbox" id="showThinking" checked> Show its probabilities</label>
+
+    <h3>Score</h3>
+    <div class="score" id="score">You 0 &ndash; 0 Agent</div>
+
+    <h3>Its last move</h3>
+    <ul class="prob" id="probs"></ul>
+    <p class="hint" id="note"></p>
+
+    <h3>This hand</h3>
+    <ol class="log" id="log"></ol>
+  </aside>
+</main>
+
+<footer>
+  Yadanshee Parikh and Nirupam &middot; CSE 352, Fall 2026 &middot;
+  <a href="https://github.com/sillythefox/liars-dice-rl">code on GitHub</a>
+</footer>
+<script type="module" src="js/play.js"></script>
+</body>
+</html>

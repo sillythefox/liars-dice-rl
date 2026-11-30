@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About: can reinforcement learning learn to bluff?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="mark" href="index.html">Liar's Dice, one die each</a>
+  <nav><a href="index.html">Play</a><a href="watch.html">Watch</a><a href="results.html">Results</a><a href="about.html" aria-current="page">About</a></nav>
+</header>
+
+<main class="page">
+  <h1>Can reinforcement learning learn to bluff?</h1>
+  <p class="lede">
+    We wanted to see whether an agent can learn to play a game where lying is part of the game, and what
+    it costs. Short answer: it learns to beat whoever it practises against almost perfectly, but that
+    makes it predictable, and a predictable bluffer is easy to beat.
+  </p>
+
+  <h2>The game</h2>
+  <p>
+    Two players each roll one six-sided die and keep it hidden under a cup. They take turns making a claim
+    about both dice together, such as "there is at least one 4" or "there are two 3s". Each claim has to be
+    higher than the last one. Instead of claiming, a player can call "Liar!". Both dice are shown, and
+    whoever was wrong loses the hand. A bluff is a claim your own die does not back up, for example
+    claiming "one 5" while holding a 2.
+  </p>
+  <p>
+    Real Liar's Dice uses five dice each. We kept it to one die each so the whole game tree fits in memory
+    and every result for the learned agents can be computed exactly instead of estimated from games.
+  </p>
+
+  <h2>As a search problem</h2>
+  <ul>
+    <li><b>State:</b> both dice plus the claims so far. A player only sees its own die and the claims (an
+      "information set"). There are 6 &times; 4,096 = 24,576 of these.</li>
+    <li><b>Actions:</b> the 12 claims from "one 1" up to "two 6s" that are higher than the last claim, plus
+      "Liar!" once someone has claimed something.</li>
+    <li><b>Transitions:</b> a claim is added to the history and the turn passes. "Liar!" ends the hand.</li>
+    <li><b>Goal and payoff:</b> after "Liar!" the dice are revealed; the winner gets +1 and the loser &minus;1.</li>
+    <li><b>Size:</b> branching factor at most 13 and depth at most 13. 36 possible deals times 4,096 claim
+      histories.</li>
+  </ul>
+  <p>
+    Claims are numbered 0 to 11 (claim <i>b</i> means <span class="num">b // 6 + 1</span> dice showing
+    <span class="num">b % 6 + 1</span>), "Liar!" is 12, and the claim history is a 12-bit number with one bit
+    per claim made. Claims only go up, so those bits also give the order. The rules are in
+    <code>liarsdice/game.py</code> and ported to <code>web/js/game.js</code> for this site.
+  </p>
+
+  <h2>The three agents</h2>
+  <h3>Determinized MCTS (tree search)</h3>
+  <p>
+    Monte Carlo tree search needs to see the whole state, but the other die is hidden. So it guesses: pick
+    a value for the hidden die, run normal UCT search (UCB1 selection, expansion, a random playout, back up
+    the result) as if that guess were true, repeat for 8 guesses of 200 iterations each, and play the move
+    with the most visits overall.
+  </p>
+  <p>
+    The original version guessed the hidden die uniformly. That ignores the most useful information in the
+    game: someone who says "one 4" probably has a 4. Our change weights each guess by how likely the
+    opponent's claims would be if it held that die, using a simple bot that bluffs 30% of the time as a
+    model of the opponent. On the Watch page the agent "MCTS, reads the bids" shows this guess every turn.
+  </p>
+  <h3>Q-learning</h3>
+  <p>
+    Learns a value for every move in every information set from wins and losses, with &epsilon;-greedy
+    exploration (&epsilon; = 0.1, &alpha; = 0.05, no discount). The opponent counts as part of the
+    environment, so the "next state" is the agent's next turn after the opponent replies. We also tried
+    SARSA and Monte Carlo targets. At test time it always picks its highest-valued move.
+  </p>
+  <h3>REINFORCE</h3>
+  <p>
+    A policy gradient method. It keeps a probability for every move (a softmax over learned scores) and
+    after each hand pushes up the probability of the moves it made if it won and down if it lost, minus a
+    running average of results (the baseline). Because it learns probabilities, it can bluff some of the
+    time instead of always or never.
+  </p>
+  <p>
+    The learners practise against three scripted bots or against themselves. The bots differ only in two
+    numbers: the bluffer bluffs 60% of the time and calls 30% of uncertain claims, the honest bot 5% and
+    80%, and the caller 20% and 95%.
+  </p>
+
+  <h2>Where the uncertainty is</h2>
+  <ul>
+    <li>The dice rolls, and the opponent's hidden die.</li>
+    <li>MCTS samples guesses of the hidden die and uses random playouts.</li>
+    <li>Q-learning explores with random moves during training.</li>
+    <li>REINFORCE and the bots choose moves at random from their probabilities.</li>
+  </ul>
+
+  <h2>How we measure</h2>
+  <p>
+    Because the tree is small, we compute values exactly by walking it rather than playing games. "vs
+    bot" is the average payoff per hand against that bot, with both players taking each seat equally.
+    <b>Exploitability</b> is how much the best possible counter-strategy wins per hand against an agent; we
+    find that counter-strategy with a second, exact tree search over the whole game (expectimax over the
+    agent's moves and the hidden die). 0 means it cannot be beaten on average. MCTS is not a probability
+    table, so it is measured by simulated hands instead.
+  </p>
+
+  <h2>Results</h2>
+  <p>The full table and a chart for every experiment are on the <a href="results.html">Results</a> page. In short:</p>
+  <ol>
+    <li><b>RL beats the opponent it trains against almost perfectly.</b> Q-learning trained on the bluffer
+      wins 0.666 per hand against it; the best possible is 0.681.</li>
+    <li><b>That makes it easy to beat.</b> The agents trained on bots have exploitability 0.76 to 0.86. A
+      random player is 0.88.</li>
+    <li><b>Self-play is safer but wins less.</b> REINFORCE self-play is the hardest to exploit (0.25), but
+      it wins only 0.22 to 0.31 per hand against the bots.</li>
+    <li><b>Bluffing has to be random to be safe.</b> In self-play, greedy Q-learning ends up at
+      exploitability 0.43 and REINFORCE at 0.27 over 3 seeds. Q-learning's bluffs follow a fixed pattern,
+      and during self-play training its exploitability jumps between 0.22 and 0.61 instead of settling.</li>
+    <li><b>Plain MCTS ignores what the claims say.</b> With uniform guesses it calls Liar too often and loses
+      to the honest bot (&minus;0.24 per hand averaged over 8 seeds). Reading the claims brings it to
+      +0.03, better in all 8 seeds. More iterations or more guesses barely help, because they do not change
+      the belief.</li>
+  </ol>
+
+  <h3>What each tweak did</h3>
+  <ul>
+    <li><b>More training</b> (Q-learning vs bluffer): score levels off at 100,000 hands; exploitability does not drop.</li>
+    <li><b>Training opponent:</b> each bot is best beaten by the agent trained on it; training on all three is within 0.06 everywhere.</li>
+    <li><b>Q-learning vs SARSA vs Monte Carlo:</b> the first two tie; Monte Carlo is noisier and worse against the honest bot.</li>
+    <li><b>Learning rate &alpha;:</b> 0.05 is best; 0.01 too slow, 0.5 unstable.</li>
+    <li><b>Exploration &epsilon;:</b> no effect, since the game is small enough that everything gets visited.</li>
+    <li><b>REINFORCE baseline:</b> same average behaviour, but 14 times less spread between seeds.</li>
+    <li><b>REINFORCE learning rate:</b> 0.1 is best; 0.5 swings around in self-play.</li>
+    <li><b>MCTS iterations, guesses, c:</b> 25 iterations is too few; past 100, nothing changes much.</li>
+    <li><b>MCTS reading the claims:</b> +0.27 per hand against the honest bot, +0.21 against the caller, no change against the bluffer.</li>
+  </ul>
+
+  <h3>The terminal demo</h3>
+  <p>The same agents can be run from the terminal with <code>python scripts/play.py</code>. A real run, uniform MCTS against REINFORCE self-play:</p>
+<pre>$ python scripts/play.py --watch pg_self mcts --hands 2 --seed 7
+
+--- new hand: pg_self opens ---
+  (pg_self holds 6; thinking: one 6 100%)
+pg_self: one 6   (honest)
+  (mcts holds 4; thinking: MCTS visits: Liar! 80%, two 4s 7%, two 1s 3%, two 3s 3%, two 2s 3%)
+mcts: Liar!
+Reveal: dice 6 and 4. Claim 'one 6' -> pg_self wins
+
+--- new hand: pg_self opens ---
+  (pg_self holds 4; thinking: one 4 100%)
+pg_self: one 4   (honest)
+  (mcts holds 5; thinking: MCTS visits: Liar! 76%, one 5 4%, two 1s 4%, two 2s 4%, one 6 3%)
+mcts: Liar!
+Reveal: dice 4 and 5. Claim 'one 4' -> pg_self wins
+
+Score: pg_self 2 - 0 mcts</pre>
+  <p>Both times MCTS calls Liar on an honest opening claim, because it treats the other die as uniform.</p>
+
+  <h2>Limitations</h2>
+  <ul>
+    <li><b>One die each.</b> That is what makes exact evaluation possible, but real Liar's Dice with five
+      dice each has far more situations, and tables would not fit. It would need function approximation.</li>
+    <li><b>Scripted opponents.</b> The bots follow two fixed numbers. Real people adapt, which is closer to
+      self-play than to any bot.</li>
+    <li><b>No exploitability for MCTS.</b> It is not a table, so we only have simulated scores against the
+      bots, and those vary noticeably between seeds (about &plusmn;0.15 per hand) because each seed caches one
+      search per situation.</li>
+    <li><b>The MCTS opponent model is a guess.</b> It assumes a 30%-bluffing opponent. A claim the model
+      thinks no one would make (for example opening with "two 2s") gets zero weight for every die, and then
+      it falls back to uniform guesses. Its playouts also assume random play, so after reading an honest
+      opening claim it sometimes raises with a bluff that a real opponent calls right away.</li>
+    <li><b>Strategy fusion.</b> Each MCTS search still plans as if it knew the hidden die, so it never bluffs
+      on purpose; it only bluffs when a guess makes the bluff look true.</li>
+  </ul>
+
+  <h2>Running it</h2>
+<pre>pip install -r requirements.txt
+python -m pytest -q                          # 14 tests
+python scripts/train.py                      # retrain all agents
+python scripts/run_experiments.py --seeds 3  # the 12 tweak experiments
+python scripts/make_charts.py                # charts for this site (needs matplotlib)
+python scripts/play.py --play pg_self        # play in the terminal
+python -m http.server                        # then open localhost:8000/web/</pre>
+
+  <h2>References</h2>
+  <ul>
+    <li>R. Sutton and A. Barto, <i>Reinforcement Learning: An Introduction</i>, 2nd ed., 2018. Q-learning, SARSA, Monte Carlo control and REINFORCE.</li>
+    <li>L. Kocsis and C. Szepesv&aacute;ri, "Bandit based Monte-Carlo Planning", ECML 2006. UCT.</li>
+    <li>P. Cowling, E. Powley and D. Whitehouse, "Information Set Monte Carlo Tree Search", IEEE TCIAIG, 2012. Determinization and strategy fusion.</li>
+    <li>T. Neller and M. Lanctot, "An Introduction to Counterfactual Regret Minimization", 2013. Liar's Dice as a standard imperfect-information game.</li>
+  </ul>
+
+  <h2>Who did what</h2>
+  <p>
+    <b>Yadanshee Parikh:</b> the game engine, scripted bots, determinized MCTS, Q-learning (with SARSA and
+    Monte Carlo targets), REINFORCE, exact evaluation and exploitability, training script, experiment
+    runner, terminal demo and the first README.
+  </p>
+  <p>
+    <b>Nirupam:</b> ran the experiments and made the charts, changed MCTS to read the opponent's claims
+    (and added that experiment), built this site (rules and MCTS ported to JavaScript), and wrote this page.
+  </p>
+</main>
+
+<footer>
+  Yadanshee Parikh and Nirupam &middot; CSE 352, Fall 2026 &middot;
+  <a href="https://github.com/sillythefox/liars-dice-rl">code on GitHub</a>
+</footer>
+</body>
+</html>

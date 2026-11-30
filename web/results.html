@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Results: what each agent and each tweak did</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="mark" href="index.html">Liar's Dice, one die each</a>
+  <nav><a href="index.html">Play</a><a href="watch.html">Watch</a><a href="results.html" aria-current="page">Results</a><a href="about.html">About</a></nav>
+</header>
+
+<main class="page">
+  <h1>Results</h1>
+  <p class="lede">
+    Every number for the learned agents is exact: the game is small enough to walk the whole tree, so
+    nothing here is a noisy estimate except the MCTS rows. Scores are average payoff per hand over both
+    seats, where +1 means winning every hand. Exploitability is what a perfect counter-strategy wins per
+    hand against the agent, so lower is safer.
+  </p>
+
+  <h2>The main table</h2>
+  <table class="results">
+    <thead>
+      <tr><th>Agent</th><th>Exploitability</th><th>vs bluffer</th><th>vs honest</th><th>vs caller</th><th>Opening bluffs</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Q-learning, trained vs bluffer</td><td class="n">0.755</td><td class="n"><b>0.666</b></td><td class="n">0.382</td><td class="n">0.396</td><td class="n">0.17</td></tr>
+      <tr><td>Q-learning, trained vs all 3 bots</td><td class="n">0.782</td><td class="n">0.624</td><td class="n"><b>0.557</b></td><td class="n"><b>0.595</b></td><td class="n">0.00</td></tr>
+      <tr><td>Q-learning, self-play</td><td class="n">0.333</td><td class="n">0.489</td><td class="n">0.173</td><td class="n">0.208</td><td class="n">0.33</td></tr>
+      <tr><td>REINFORCE, trained vs bluffer</td><td class="n">0.856</td><td class="n">0.540</td><td class="n">0.060</td><td class="n">0.210</td><td class="n">0.00</td></tr>
+      <tr><td>REINFORCE, self-play</td><td class="n"><b>0.248</b></td><td class="n">0.313</td><td class="n">0.224</td><td class="n">0.263</td><td class="n">0.33</td></tr>
+      <tr><td>MCTS, uniform guesses (8 &times; 200)<sup>*</sup></td><td>n/a</td><td class="n">0.29</td><td class="n">&minus;0.24</td><td class="n">&minus;0.14</td><td>n/a</td></tr>
+      <tr><td>MCTS, guesses weighted by bids (8 &times; 200)<sup>*</sup></td><td>n/a</td><td class="n">0.29</td><td class="n">0.03</td><td class="n">0.07</td><td>n/a</td></tr>
+      <tr><td>Uniform random</td><td class="n">0.880</td><td class="n">&minus;0.723</td><td class="n">&minus;0.827</td><td class="n">&minus;0.823</td><td class="n">0.92</td></tr>
+      <tr class="ref"><td>Best possible against that bot</td><td></td><td class="n">0.681</td><td class="n">0.561</td><td class="n">0.620</td><td></td></tr>
+    </tbody>
+  </table>
+  <p class="note">
+    <sup>*</sup> MCTS is not a probability table, so it has no exact exploitability. Its rows are the mean
+    of 8 seeds, each 1,000 simulated hands per bot. The first baseline run (seed 0, 2,000 hands) gave
+    &minus;0.47 against the honest bot; across 8 seeds the mean is &minus;0.24, so seed 0 was an unlucky one.
+    Each MCTS seed caches one search per situation, which makes different seeds play noticeably different
+    strategies.
+  </p>
+
+  <h2>Tweak experiments</h2>
+  <p>
+    Each experiment changes one setting and keeps the rest at the defaults. Learned agents were trained
+    with 3 seeds and the MCTS ones were run with 8 (they are cheap and noisier). Bars and points are
+    means; error bars are one standard deviation across seeds. The raw numbers are in
+    <code>results/exp_*.csv</code> and the charts come from <code>scripts/make_charts.py</code>.
+  </p>
+
+  <div class="chart">
+    <img src="charts/q_episodes.png" alt="Line chart: Q-learning score against the bluffer and exploitability as training grows from 5,000 to 400,000 hands">
+    <div>
+      <h3>How much training</h3>
+      <p>We trained Q-learning against the bluffer for 5,000 to 400,000 hands. Its score against the bluffer
+      rose from 0.53 to 0.67 and then stopped at 100,000 hands, 0.01 short of the best possible 0.681.</p>
+      <p>Exploitability did not go down with it: it stays around 0.74 to 0.82. Training only teaches it
+      to punish the bluffer, and nothing in that training ever punishes its own habits.</p>
+    </div>
+  </div>
+
+  <div class="chart">
+    <img src="charts/training_curves.png" alt="Exploitability of the five trained agents during training">
+    <div>
+      <h3>Exploitability during training</h3>
+      <p>The three agents trained on bots are near 0.8 from the first checkpoint on and stay there. REINFORCE
+      self-play comes down smoothly and settles at 0.25. Q-learning self-play jumps between 0.22 and 0.61
+      from one checkpoint to the next; the 0.33 in the table is just where it happened to stop.</p>
+      <p>Greedy Q-learning in self-play keeps switching its single best move as the other side adapts, so
+      it never settles. REINFORCE changes its probabilities a little at a time, which lets it settle on a
+      mix.</p>
+    </div>
+  </div>
+
+  <div class="chart">
+    <img src="charts/train_opponent.png" alt="Grid: Q-learning trained against each opponent, tested against each bot">
+    <div>
+      <h3>Who you train against</h3>
+      <p>Rows are the opponent Q-learning trained against (400,000 hands), columns the bot it was tested
+      against. Each column is won by the agent trained on that bot. Training on all three ("mixed") comes
+      within 0.06 of the best in every column, while training only on the bluffer drops to 0.44 against
+      the honest bot.</p>
+      <p>The bluffer lies 60% of the time, so the agent learns to call Liar a lot. Against an honest player
+      that is the wrong habit. Self-play scores much less against every bot but is about half as
+      exploitable (0.37 vs 0.78 to 0.81).</p>
+    </div>
+  </div>
+
+  <div class="chart">
+    <img src="charts/q_method.png" alt="Bar charts comparing Q-learning, SARSA and Monte Carlo targets">
+    <div>
+      <h3>Update rule: Q-learning, SARSA, Monte Carlo</h3>
+      <p>Q-learning and SARSA end up the same (0.674 and 0.675 against the bluffer). Monte Carlo is a
+      little worse against the bluffer (0.654) and clearly worse against the other two (0.37 vs 0.46
+      against honest), with bigger spread between seeds.</p>
+      <p>Monte Carlo learns from the final result of the whole hand, including later exploratory moves,
+      so its targets are noisier. The other two update from the next state's estimate, which averages
+      that noise out.</p>
+    </div>
+  </div>
+
+  <div class="chart">
+    <img src="charts/q_alpha.png" alt="Bar charts for Q-learning learning rates 0.01 to 0.5">
+    <div>
+      <h3>Learning rate alpha</h3>
+      <p>0.05 worked best (0.674 against the bluffer, 0.465 against honest). With 0.01 the agent had not
+      finished learning after 200,000 hands (0.619). With 0.5 the values jump around after every hand,
+      and the scores drop and vary a lot between seeds.</p>
+      <p>Alpha 0.5 has the lowest exploitability (0.74), but only because it learned the bluffer less
+      well, not because it plays more safely.</p>
+    </div>
+  </div>
+
+  <div class="chart">
+    <img src="charts/q_epsilon.png" alt="Bar charts for Q-learning exploration rates 0.01 to 0.5">
+    <div>
+      <h3>Exploration epsilon</h3>
+      <p>This barely mattered: every setting from 0.01 to 0.5 scores 0.674 to 0.677 against the bluffer.</p>
+      <p>The game is tiny and the bluffer itself plays randomly, so 200,000 hands reach every situation
+      many times even with almost no exploration. We evaluate the greedy policy, so the exploration moves
+      do not count against it at test time.</p>
+    </div>
+  </div>
+
+  <div class="chart">
+    <img src="charts/pg_baseline.png" alt="Bar charts for REINFORCE with and without a baseline">
+    <div>
+      <h3>REINFORCE baseline</h3>
+      <p>With the baseline, the three seeds end at exploitability 0.267 &plusmn; 0.005. Without it the mean is
+      worse (0.334) and the spread is 14 times larger (&plusmn; 0.070). Scores against the bots are about the
+      same.</p>
+      <p>Subtracting the average return does not change what the gradient points at on average, but it
+      makes each update less noisy, so runs end up in the same place.</p>
+    </div>
+  </div>
+
+  <div class="chart">
+    <img src="charts/pg_lr.png" alt="Bar charts for REINFORCE learning rates 0.01, 0.1 and 0.5">
+    <div>
+      <h3>REINFORCE learning rate</h3>
+      <p>0.1 is the best of the three (exploitability 0.27). 0.01 is too slow for 500,000 hands (0.38).
+      0.5 is unstable: exploitability 0.57 with a wide spread, and its opening bluff rate wanders between
+      seeds.</p>
+      <p>In self-play both players change at once. Large steps make each side overreact to the other, so
+      the policy keeps swinging instead of settling.</p>
+    </div>
+  </div>
+
+  <div class="chart">
+    <img src="charts/q_vs_pg_self.png" alt="Exploitability and opening bluff rate for Q-learning and REINFORCE in self-play">
+    <div>
+      <h3>Self-play: Q-learning vs REINFORCE</h3>
+      <p>With the same 500,000 self-play hands, REINFORCE is much harder to exploit (0.27 vs 0.43) and far
+      more consistent between seeds.</p>
+      <p>Q-learning plays its single best move, so for a given die it always bluffs or never does. Once
+      someone notices, the bluff is worthless. In a bluffing game the safe strategy has to be random,
+      and REINFORCE can learn probabilities directly.</p>
+    </div>
+  </div>
+
+  <div class="chart">
+    <img src="charts/mcts_iterations.png" alt="MCTS score against each bot for 25, 100 and 400 iterations">
+    <div>
+      <h3>MCTS: iterations per guess</h3>
+      <p>Going from 25 to 100 iterations helps a lot against the honest bot (&minus;0.53 to &minus;0.27).
+      Going to 400 does nothing (&minus;0.25).</p>
+      <p>After about 100 iterations each search is already accurate for the die it guessed. The problem
+      is the guess itself, and searching harder does not fix a wrong guess.</p>
+    </div>
+  </div>
+
+  <div class="chart">
+    <img src="charts/mcts_determinizations.png" alt="MCTS score for 1, 4 and 16 guesses of the hidden die">
+    <div>
+      <h3>MCTS: number of guesses</h3>
+      <p>More guesses of the hidden die help a little (&minus;0.34 to &minus;0.26 against honest from 1 to
+      16), with error bars that overlap.</p>
+      <p>Every guess is still drawn uniformly, so more of them only average towards the same wrong belief
+      more precisely.</p>
+    </div>
+  </div>
+
+  <div class="chart">
+    <img src="charts/mcts_c.png" alt="MCTS score for exploration constants 0.5, 1.4 and 3.0">
+    <div>
+      <h3>MCTS: exploration constant c</h3>
+      <p>No clear effect: all three settings are within each other's error bars against every bot.</p>
+      <p>Each node has at most 13 moves and gets hundreds of visits, so every move is tried plenty of
+      times whatever c is.</p>
+    </div>
+  </div>
+
+  <div class="chart">
+    <img src="charts/mcts_belief.png" alt="MCTS with uniform guesses vs guesses weighted by the opponent's bids">
+    <div>
+      <h3>Our change: MCTS that reads the bids</h3>
+      <p>Instead of guessing the hidden die uniformly, each guess is weighted by how likely the opponent's
+      bids would be if it held that die, using a bot that bluffs 30% of the time as a stand-in for the
+      opponent. Against the honest bot the score goes from &minus;0.24 to +0.03, and it improved in all 8
+      seeds (average gain 0.27 &plusmn; 0.07). Against the caller it gains 0.21.</p>
+      <p>Against the bluffer nothing changes (0.29 both ways). Its bids are lies 60% of the time, so
+      taking them at face value is less useful. Facing "one 4" while holding a 2, the uniform version
+      puts 64% of its search visits on Liar and the new one 24% (averaged over 8 seeds).</p>
+    </div>
+  </div>
+</main>
+
+<footer>
+  Yadanshee Parikh and Nirupam &middot; CSE 352, Fall 2026 &middot;
+  <a href="https://github.com/sillythefox/liars-dice-rl">code on GitHub</a>
+</footer>
+</body>
+</html>
