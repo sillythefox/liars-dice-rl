@@ -1,0 +1,210 @@
+{
+ "agents": {
+  "q_bluffer": {
+   "description": "Q-learning trained vs the bluffer bot",
+   "episodes": 400000,
+   "exploitability": 0.7550925925925926,
+   "opening_bluff_rate": 0.16666666666666666,
+   "bluff_share": 0.4425087108013943,
+   "vs_bots": {
+    "bluffer": 0.6658148148148147,
+    "honest": 0.38187037037037036,
+    "caller": 0.3960925925925925
+   },
+   "vs_random": 0.3940696022727272
+  },
+  "q_mixed": {
+   "description": "Q-learning trained vs all three bots",
+   "episodes": 400000,
+   "exploitability": 0.781547619047619,
+   "opening_bluff_rate": 0.0,
+   "bluff_share": 0.34563450846214977,
+   "vs_bots": {
+    "bluffer": 0.6239814814814814,
+    "honest": 0.556820987654321,
+    "caller": 0.5949459876543209
+   },
+   "vs_random": 0.4113233776254609
+  },
+  "q_self": {
+   "description": "Q-learning self-play",
+   "episodes": 400000,
+   "exploitability": 0.3333333333333333,
+   "opening_bluff_rate": 0.3333333333333333,
+   "bluff_share": 0.43835616438356245,
+   "vs_bots": {
+    "bluffer": 0.48878898491083667,
+    "honest": 0.17271724622770915,
+    "caller": 0.20843228223593957
+   },
+   "vs_random": 0.8187525052108385
+  },
+  "pg_bluffer": {
+   "description": "REINFORCE trained vs the bluffer bot",
+   "episodes": 400000,
+   "exploitability": 0.8560005371299872,
+   "opening_bluff_rate": 0.00021349700821033174,
+   "bluff_share": 0.3800083586140918,
+   "vs_bots": {
+    "bluffer": 0.5395157183925753,
+    "honest": 0.05978062734723166,
+    "caller": 0.20977821822291232
+   },
+   "vs_random": 0.4120735071468663
+  },
+  "pg_self": {
+   "description": "REINFORCE self-play",
+   "episodes": 1000000,
+   "exploitability": 0.24826608797593225,
+   "opening_bluff_rate": 0.333373060475066,
+   "bluff_share": 0.3973892473107086,
+   "vs_bots": {
+    "bluffer": 0.31273284038612753,
+    "honest": 0.22438784702135103,
+    "caller": 0.2630767288683484
+   },
+   "vs_random": 0.7773684868701993
+  },
+  "bot_bluffer": {
+   "description": "bluffer",
+   "exploitability": 0.6808333333333332,
+   "opening_bluff_rate": 0.6,
+   "bluff_share": 0.7583565970812012,
+   "vs_bots": {
+    "bluffer": 0.0,
+    "honest": -0.4276951762553066,
+    "caller": -0.39884205482659235
+   },
+   "vs_random": 0.7226527524190074
+  },
+  "bot_honest": {
+   "description": "honest",
+   "exploitability": 0.5606743827160494,
+   "opening_bluff_rate": 0.049999999999999996,
+   "bluff_share": 0.2565217749945096,
+   "vs_bots": {
+    "bluffer": 0.4276951762553066,
+    "honest": 0.0,
+    "caller": 0.15112453127851366
+   },
+   "vs_random": 0.8271841373106827
+  },
+  "bot_caller": {
+   "description": "caller",
+   "exploitability": 0.6197037037037036,
+   "opening_bluff_rate": 0.19999999999999998,
+   "bluff_share": 0.3305566169834993,
+   "vs_bots": {
+    "bluffer": 0.39884205482659235,
+    "honest": -0.15112453127851366,
+    "caller": 0.0
+   },
+   "vs_random": 0.8226655532234515
+  },
+  "random": {
+   "description": "uniform random",
+   "exploitability": 0.8803290844957512,
+   "opening_bluff_rate": 0.9166666666666667,
+   "bluff_share": 0.9551039181311003,
+   "vs_bots": {
+    "bluffer": -0.7226527524190074,
+    "honest": -0.8271841373106827,
+    "caller": -0.8226655532234515
+   },
+   "vs_random": 0.0
+  },
+  "mcts": {
+   "description": "MCTS(det=8, iters=200, c=1.4)",
+   "vs_bots": {
+    "bluffer": {
+     "mean": 0.195,
+     "stderr": 0.021936912135873374,
+     "win_rate": 0.5975,
+     "hands": 2000
+    },
+    "honest": {
+     "mean": -0.47,
+     "stderr": 0.01974195715820035,
+     "win_rate": 0.265,
+     "hands": 2000
+    },
+    "caller": {
+     "mean": -0.387,
+     "stderr": 0.020623485740340813,
+     "win_rate": 0.3065,
+     "hands": 2000
+    }
+   },
+   "vs_agents": {
+    "q_bluffer": {
+     "mean": -0.15,
+     "stderr": 0.02211321996563649,
+     "win_rate": 0.425,
+     "hands": 2000
+    },
+    "q_mixed": {
+     "mean": -0.335,
+     "stderr": 0.02107390696518775,
+     "win_rate": 0.3325,
+     "hands": 2000
+    },
+    "q_self": {
+     "mean": -0.31,
+     "stderr": 0.021264432464658492,
+     "win_rate": 0.345,
+     "hands": 2000
+    },
+    "pg_bluffer": {
+     "mean": -0.126,
+     "stderr": 0.022188018254838317,
+     "win_rate": 0.437,
+     "hands": 2000
+    },
+    "pg_self": {
+     "mean": -0.387,
+     "stderr": 0.020623485740340813,
+     "win_rate": 0.3065,
+     "hands": 2000
+    }
+   },
+   "note": "sampled: mean payoff per hand +- stderr over `hands` hands"
+  }
+ },
+ "h2h_matrix": {
+  "q_bluffer": {
+   "q_bluffer": 0.0,
+   "q_mixed": 0.03442460317460318,
+   "q_self": -0.10648148148148147,
+   "pg_bluffer": 0.33776053835771336,
+   "pg_self": -0.13602142681707066
+  },
+  "q_mixed": {
+   "q_bluffer": -0.03442460317460318,
+   "q_mixed": 0.0,
+   "q_self": 0.0101851851851852,
+   "pg_bluffer": 0.4402243485254208,
+   "pg_self": -0.14902977981070237
+  },
+  "q_self": {
+   "q_bluffer": 0.10648148148148147,
+   "q_mixed": -0.0101851851851852,
+   "q_self": 0.0,
+   "pg_bluffer": 0.30489425555886984,
+   "pg_self": -0.027928562188183306
+  },
+  "pg_bluffer": {
+   "q_bluffer": -0.33776053835771336,
+   "q_mixed": -0.4402243485254208,
+   "q_self": -0.30489425555886984,
+   "pg_bluffer": 0.0,
+   "pg_self": -0.3429429213379699
+  },
+  "pg_self": {
+   "q_bluffer": 0.13602142681707066,
+   "q_mixed": 0.14902977981070237,
+   "q_self": 0.027928562188183306,
+   "pg_bluffer": 0.3429429213379699,
+   "pg_self": 0.0
+  }
+ }
+}

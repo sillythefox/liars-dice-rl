@@ -1,0 +1,492 @@
+{
+ "q_bluffer": [
+  {
+   "episodes": 20000,
+   "exploitability": 0.7310185185185185,
+   "vs_train_opponent": 0.6184818696416323
+  },
+  {
+   "episodes": 40000,
+   "exploitability": 0.8106481481481481,
+   "vs_train_opponent": 0.6474689979913775
+  },
+  {
+   "episodes": 60000,
+   "exploitability": 0.8337962962962964,
+   "vs_train_opponent": 0.6702222222222222
+  },
+  {
+   "episodes": 80000,
+   "exploitability": 0.8337962962962964,
+   "vs_train_opponent": 0.6702222222222222
+  },
+  {
+   "episodes": 100000,
+   "exploitability": 0.8337962962962964,
+   "vs_train_opponent": 0.6678888888888888
+  },
+  {
+   "episodes": 120000,
+   "exploitability": 0.8337962962962964,
+   "vs_train_opponent": 0.6702222222222222
+  },
+  {
+   "episodes": 140000,
+   "exploitability": 0.8337962962962964,
+   "vs_train_opponent": 0.670222222222222
+  },
+  {
+   "episodes": 160000,
+   "exploitability": 0.8337962962962964,
+   "vs_train_opponent": 0.6702222222222222
+  },
+  {
+   "episodes": 180000,
+   "exploitability": 0.8483465608465608,
+   "vs_train_opponent": 0.6702222222222222
+  },
+  {
+   "episodes": 200000,
+   "exploitability": 0.8337962962962964,
+   "vs_train_opponent": 0.6717037037037037
+  },
+  {
+   "episodes": 220000,
+   "exploitability": 0.8199074074074074,
+   "vs_train_opponent": 0.6735925925925925
+  },
+  {
+   "episodes": 240000,
+   "exploitability": 0.8199074074074074,
+   "vs_train_opponent": 0.6753333333333331
+  },
+  {
+   "episodes": 260000,
+   "exploitability": 0.8291666666666666,
+   "vs_train_opponent": 0.6707407407407406
+  },
+  {
+   "episodes": 280000,
+   "exploitability": 0.8199074074074074,
+   "vs_train_opponent": 0.6768148148148148
+  },
+  {
+   "episodes": 300000,
+   "exploitability": 0.8199074074074074,
+   "vs_train_opponent": 0.6748148148148148
+  },
+  {
+   "episodes": 320000,
+   "exploitability": 0.8282407407407407,
+   "vs_train_opponent": 0.6722962962962962
+  },
+  {
+   "episodes": 340000,
+   "exploitability": 0.8199074074074074,
+   "vs_train_opponent": 0.6733333333333331
+  },
+  {
+   "episodes": 360000,
+   "exploitability": 0.8337962962962964,
+   "vs_train_opponent": 0.6717777777777776
+  },
+  {
+   "episodes": 380000,
+   "exploitability": 0.8245370370370371,
+   "vs_train_opponent": 0.6766296296296296
+  },
+  {
+   "episodes": 400000,
+   "exploitability": 0.7550925925925926,
+   "vs_train_opponent": 0.6658148148148147
+  }
+ ],
+ "q_mixed": [
+  {
+   "episodes": 20000,
+   "exploitability": 0.7851851851851852
+  },
+  {
+   "episodes": 40000,
+   "exploitability": 0.8060185185185185
+  },
+  {
+   "episodes": 60000,
+   "exploitability": 0.8337962962962964
+  },
+  {
+   "episodes": 80000,
+   "exploitability": 0.8337962962962964
+  },
+  {
+   "episodes": 100000,
+   "exploitability": 0.7967592592592592
+  },
+  {
+   "episodes": 120000,
+   "exploitability": 0.7967592592592592
+  },
+  {
+   "episodes": 140000,
+   "exploitability": 0.8337962962962964
+  },
+  {
+   "episodes": 160000,
+   "exploitability": 0.830324074074074
+  },
+  {
+   "episodes": 180000,
+   "exploitability": 0.7967592592592592
+  },
+  {
+   "episodes": 200000,
+   "exploitability": 0.7955324074074074
+  },
+  {
+   "episodes": 220000,
+   "exploitability": 0.8337962962962964
+  },
+  {
+   "episodes": 240000,
+   "exploitability": 0.8302689594356261
+  },
+  {
+   "episodes": 260000,
+   "exploitability": 0.7967592592592592
+  },
+  {
+   "episodes": 280000,
+   "exploitability": 0.8337962962962964
+  },
+  {
+   "episodes": 300000,
+   "exploitability": 0.7805555555555557
+  },
+  {
+   "episodes": 320000,
+   "exploitability": 0.8354497354497354
+  },
+  {
+   "episodes": 340000,
+   "exploitability": 0.7759259259259259
+  },
+  {
+   "episodes": 360000,
+   "exploitability": 0.7967592592592592
+  },
+  {
+   "episodes": 380000,
+   "exploitability": 0.781547619047619
+  },
+  {
+   "episodes": 400000,
+   "exploitability": 0.781547619047619
+  }
+ ],
+ "q_self": [
+  {
+   "episodes": 20000,
+   "exploitability": 0.4015873015873016,
+   "vs_train_opponent": 0.2743750513790907
+  },
+  {
+   "episodes": 40000,
+   "exploitability": 0.2222222222222222,
+   "vs_train_opponent": 0.4333934012088476
+  },
+  {
+   "episodes": 60000,
+   "exploitability": 0.33333333333333337,
+   "vs_train_opponent": 0.3234146193415637
+  },
+  {
+   "episodes": 80000,
+   "exploitability": 0.3055555555555555,
+   "vs_train_opponent": 0.40021646090534974
+  },
+  {
+   "episodes": 100000,
+   "exploitability": 0.4166666666666667,
+   "vs_train_opponent": 0.2712119817672611
+  },
+  {
+   "episodes": 120000,
+   "exploitability": 0.33333333333333337,
+   "vs_train_opponent": 0.44391670781892995
+  },
+  {
+   "episodes": 140000,
+   "exploitability": 0.5,
+   "vs_train_opponent": 0.2780315126886145
+  },
+  {
+   "episodes": 160000,
+   "exploitability": 0.25,
+   "vs_train_opponent": 0.33886049622770914
+  },
+  {
+   "episodes": 180000,
+   "exploitability": 0.6111111111111112,
+   "vs_train_opponent": 0.2467775225194329
+  },
+  {
+   "episodes": 200000,
+   "exploitability": 0.3611111111111111,
+   "vs_train_opponent": 0.3170084123228165
+  },
+  {
+   "episodes": 220000,
+   "exploitability": 0.5833333333333333,
+   "vs_train_opponent": 0.3343247633744855
+  },
+  {
+   "episodes": 240000,
+   "exploitability": 0.3888888888888889,
+   "vs_train_opponent": 0.41021648262459987
+  },
+  {
+   "episodes": 260000,
+   "exploitability": 0.3888888888888889,
+   "vs_train_opponent": 0.30252140775034286
+  },
+  {
+   "episodes": 280000,
+   "exploitability": 0.3888888888888889,
+   "vs_train_opponent": 0.2976295183066605
+  },
+  {
+   "episodes": 300000,
+   "exploitability": 0.4444444444444445,
+   "vs_train_opponent": 0.5213966049382714
+  },
+  {
+   "episodes": 320000,
+   "exploitability": 0.3888888888888889,
+   "vs_train_opponent": 0.38174159636488336
+  },
+  {
+   "episodes": 340000,
+   "exploitability": 0.5555555555555556,
+   "vs_train_opponent": 0.256765347336534
+  },
+  {
+   "episodes": 360000,
+   "exploitability": 0.5277777777777778,
+   "vs_train_opponent": 0.3364849074074074
+  },
+  {
+   "episodes": 380000,
+   "exploitability": 0.4444444444444444,
+   "vs_train_opponent": 0.3589850958161865
+  },
+  {
+   "episodes": 400000,
+   "exploitability": 0.3333333333333333,
+   "vs_train_opponent": 0.48878898491083667
+  }
+ ],
+ "pg_bluffer": [
+  {
+   "episodes": 20000,
+   "exploitability": 0.8316414635674143,
+   "vs_train_opponent": 0.41797678979285025
+  },
+  {
+   "episodes": 40000,
+   "exploitability": 0.8518893398420877,
+   "vs_train_opponent": 0.5026514316247073
+  },
+  {
+   "episodes": 60000,
+   "exploitability": 0.8584581290928321,
+   "vs_train_opponent": 0.5177392707018813
+  },
+  {
+   "episodes": 80000,
+   "exploitability": 0.8607390797267287,
+   "vs_train_opponent": 0.5227911930763796
+  },
+  {
+   "episodes": 100000,
+   "exploitability": 0.8610573093517169,
+   "vs_train_opponent": 0.529907826725964
+  },
+  {
+   "episodes": 120000,
+   "exploitability": 0.862413654120568,
+   "vs_train_opponent": 0.5335070912614273
+  },
+  {
+   "episodes": 140000,
+   "exploitability": 0.8621571932605412,
+   "vs_train_opponent": 0.5350447463861605
+  },
+  {
+   "episodes": 160000,
+   "exploitability": 0.8608304731062115,
+   "vs_train_opponent": 0.5363130777309272
+  },
+  {
+   "episodes": 180000,
+   "exploitability": 0.8656532646903478,
+   "vs_train_opponent": 0.5370917360740008
+  },
+  {
+   "episodes": 200000,
+   "exploitability": 0.8663151374398784,
+   "vs_train_opponent": 0.5375433685766049
+  },
+  {
+   "episodes": 220000,
+   "exploitability": 0.8641240618342512,
+   "vs_train_opponent": 0.5378981611711251
+  },
+  {
+   "episodes": 240000,
+   "exploitability": 0.8635276929724318,
+   "vs_train_opponent": 0.538225155114501
+  },
+  {
+   "episodes": 260000,
+   "exploitability": 0.8708356688242509,
+   "vs_train_opponent": 0.5385109258642136
+  },
+  {
+   "episodes": 280000,
+   "exploitability": 0.8689369355840444,
+   "vs_train_opponent": 0.5387283679222457
+  },
+  {
+   "episodes": 300000,
+   "exploitability": 0.8618946057790939,
+   "vs_train_opponent": 0.5389085978397153
+  },
+  {
+   "episodes": 320000,
+   "exploitability": 0.8692826618477623,
+   "vs_train_opponent": 0.5390512031092671
+  },
+  {
+   "episodes": 340000,
+   "exploitability": 0.8680877194895438,
+   "vs_train_opponent": 0.5392239918509101
+  },
+  {
+   "episodes": 360000,
+   "exploitability": 0.8581929960222101,
+   "vs_train_opponent": 0.5393563307469874
+  },
+  {
+   "episodes": 380000,
+   "exploitability": 0.8557680051291945,
+   "vs_train_opponent": 0.5394319297202715
+  },
+  {
+   "episodes": 400000,
+   "exploitability": 0.8560005371299872,
+   "vs_train_opponent": 0.5395157183925753
+  }
+ ],
+ "pg_self": [
+  {
+   "episodes": 50000,
+   "exploitability": 0.43969706557449906,
+   "vs_train_opponent": 0.2907422336494903
+  },
+  {
+   "episodes": 100000,
+   "exploitability": 0.35870600219811977,
+   "vs_train_opponent": 0.4085837613421172
+  },
+  {
+   "episodes": 150000,
+   "exploitability": 0.4372148732361225,
+   "vs_train_opponent": 0.37262685970656306
+  },
+  {
+   "episodes": 200000,
+   "exploitability": 0.27798579183017885,
+   "vs_train_opponent": 0.44219895193095377
+  },
+  {
+   "episodes": 250000,
+   "exploitability": 0.2761479397820397,
+   "vs_train_opponent": 0.417357278186408
+  },
+  {
+   "episodes": 300000,
+   "exploitability": 0.292176229017549,
+   "vs_train_opponent": 0.41296512572895777
+  },
+  {
+   "episodes": 350000,
+   "exploitability": 0.3041282078056639,
+   "vs_train_opponent": 0.4298166084918712
+  },
+  {
+   "episodes": 400000,
+   "exploitability": 0.301725038638134,
+   "vs_train_opponent": 0.40143560667868494
+  },
+  {
+   "episodes": 450000,
+   "exploitability": 0.2755582566562317,
+   "vs_train_opponent": 0.3270160475696427
+  },
+  {
+   "episodes": 500000,
+   "exploitability": 0.27927461025224926,
+   "vs_train_opponent": 0.35090822956645273
+  },
+  {
+   "episodes": 550000,
+   "exploitability": 0.2542502731543407,
+   "vs_train_opponent": 0.34049737077425823
+  },
+  {
+   "episodes": 600000,
+   "exploitability": 0.2525122458270648,
+   "vs_train_opponent": 0.3203457713197832
+  },
+  {
+   "episodes": 650000,
+   "exploitability": 0.25208921528643224,
+   "vs_train_opponent": 0.31221626845892525
+  },
+  {
+   "episodes": 700000,
+   "exploitability": 0.25261032616994417,
+   "vs_train_opponent": 0.3123137126544191
+  },
+  {
+   "episodes": 750000,
+   "exploitability": 0.25386319535699986,
+   "vs_train_opponent": 0.31154244704014267
+  },
+  {
+   "episodes": 800000,
+   "exploitability": 0.2523135434733506,
+   "vs_train_opponent": 0.31157260622936367
+  },
+  {
+   "episodes": 850000,
+   "exploitability": 0.25133738652049975,
+   "vs_train_opponent": 0.3117094317951068
+  },
+  {
+   "episodes": 900000,
+   "exploitability": 0.25039274212029716,
+   "vs_train_opponent": 0.3120503459040405
+  },
+  {
+   "episodes": 950000,
+   "exploitability": 0.24936135336294976,
+   "vs_train_opponent": 0.3122277578683604
+  },
+  {
+   "episodes": 1000000,
+   "exploitability": 0.24826608797593225,
+   "vs_train_opponent": 0.31273284038612753
+  }
+ ]
+}
