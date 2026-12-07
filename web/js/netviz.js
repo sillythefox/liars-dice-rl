@@ -35,9 +35,9 @@ function draw() {
   }).join("");
 
   const top = Math.max(1e-9, ...h);
-  $("nnHidden").innerHTML = h.map((v, i) => `<span class="nn-h" title="detector ${i + 1}: ${v.toFixed(2)}" style="opacity:${(0.08 + 0.92 * v / top).toFixed(2)}"></span>`).join("");
+  $("nnHidden").innerHTML = h.map((v, i) => `<span class="nn-h" title="hidden unit ${i + 1}: ${v.toFixed(2)}" style="opacity:${(0.08 + 0.92 * v / top).toFixed(2)}"></span>`).join("");
   const firing = h.filter((v) => v > 0).length;
-  $("nnFiring").textContent = `${firing} of ${h.length} detectors are firing`;
+  $("nnFiring").textContent = `${firing} of ${h.length} hidden units are active`;
 
   $("nnOut").innerHTML = ok.map((k) => ({ k, v: p[k] })).sort((a, b) => b.v - a.v).filter((o, i) => i === 0 || o.v >= 0.01).slice(0, 6).map(({ k, v }) =>
     `<li><span>${MOVE_NAMES[k]}</span><span class="bar" style="width:${(v * 100).toFixed(1)}%"></span><span class="num">${Math.round(v * 100)}%</span></li>`).join("");
