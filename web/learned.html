@@ -17,76 +17,11 @@
 
 <main class="page">
   <h1>What we learned</h1>
-  <p class="lede">The whole project on one page. Read it top to bottom.</p>
+  <p class="lede">The whole project in one picture. Follow the arrows.</p>
 
-  <div class="flow">
+  <div class="flowwrap"><svg class="flowsvg" viewBox="0 0 1000 905" role="img" aria-label="Flow chart of the project: the hidden die problem, MCTS and REINFORCE, table vs network, and the result"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z"/></marker></defs><rect class="b" x="40" y="20" width="260" height="64"/><text class="t b" x="170.0" y="47.5">Both players roll one die.</text><text class="t b" x="170.0" y="66.5">You only see yours.</text><polyline class="ln" points="300,52 366,52" marker-end="url(#ah)"/><rect class="b" x="370" y="20" width="260" height="64"/><text class="t b" x="500.0" y="57.0">They bid "one 4"</text><polyline class="ln" points="630,52 716,52" marker-end="url(#ah)"/><polygon class="b" points="820,16.0 920.0,52 820,88.0 720.0,52"/><text class="t" x="820" y="57"><tspan font-weight="700">Call Liar?</tspan></text><polyline class="ln" points="820,88 820,121" marker-end="url(#ah)"/><rect class="b" x="40" y="125" width="920" height="76"/><text class="lab" x="500" y="148" style="text-anchor:middle"><tspan font-weight='700'>You can't see their die, so you have to guess what their bid means</tspan></text><text class="lab" x="270" y="178" style="text-anchor:middle">Honest bot: true 95% of the time → don't call</text><text class="lab" x="730" y="178" style="text-anchor:middle">Bluffer: true 40% of the time → call</text><polyline class="ln" points="500,201 500,210"/><polyline class="ln" points="260,210 740,210"/><polyline class="ln" points="260,210 260,231" marker-end="url(#ah)"/><polyline class="ln" points="740,210 740,231" marker-end="url(#ah)"/><text class="lab" x="500" y="229" style="text-anchor:middle">we built two AIs</text><rect class="hw" x="60" y="235" width="400" height="44"/><text class="t hw" x="260" y="263">1. SEARCH (MCTS)</text><polyline class="ln" points="260,279 260,301" marker-end="url(#ah)"/><rect class="b" x="110" y="305" width="300" height="40"/><text class="t b" x="260.0" y="330.0">Guess their hidden die</text><polyline class="ln" points="260,345 260,371" marker-end="url(#ah)"/><rect class="b" x="110" y="375" width="300" height="40"/><text class="t b" x="260.0" y="400.0">Play out thousands of games</text><polyline class="ln" points="260,415 260,441" marker-end="url(#ah)"/><rect class="b" x="110" y="445" width="300" height="40"/><text class="t b" x="260.0" y="470.0">Pick the move that won most</text><polyline class="ln" points="260,485 260,516" marker-end="url(#ah)"/><rect class="b" x="60" y="520" width="400" height="96"/><text class="lab" x="260" y="543" style="text-anchor:middle"><tspan font-weight='700'>Points per hand vs the honest bot</tspan></text><line class="zero" x1="300" y1="552" x2="300" y2="604"/><text class="lab" x="80" y="569" style="text-anchor:start">guess blindly</text><rect class="wd" x="230" y="558" width="70" height="14"/><text class="num" x="445" y="570" style="text-anchor:end">−0.24</text><text class="lab" x="80" y="597" style="text-anchor:start">guess from their bids</text><rect class="fl" x="300" y="586" width="9" height="14"/><text class="num" x="445" y="598" style="text-anchor:end">+0.03</text><polyline class="ln" points="260,616 260,641" marker-end="url(#ah)"/><rect class="ls" x="60" y="645" width="400" height="50"/><text class="t ls" x="260.0" y="675.0"><tspan font-weight='700'>Lesson:</tspan> a better guess beats more searching</text><rect class="hf" x="540" y="235" width="400" height="44"/><text class="t hf" x="740" y="263">2. LEARN (REINFORCE)</text><polyline class="ln" points="740,279 740,301" marker-end="url(#ah)"/><rect class="b" x="650" y="305" width="180" height="40"/><text class="t b" x="740.0" y="330.0">Play a hand</text><polyline class="ln" points="740,345 740,374" marker-end="url(#ah)"/><polygon class="b" points="740,378.0 800.0,410 740,442.0 680.0,410"/><text class="t" x="740" y="415"><tspan font-weight="700">Won?</tspan></text><polyline class="ln" points="680,410 654,410" marker-end="url(#ah)"/><text class="lab" x="667" y="402" style="text-anchor:middle">no</text><polyline class="ln" points="800,410 826,410" marker-end="url(#ah)"/><text class="lab" x="813" y="402" style="text-anchor:middle">yes</text><rect class="b" x="530" y="385" width="120" height="50"/><text class="t b" x="590.0" y="405.5">those moves</text><text class="t b" x="590.0" y="424.5">less likely</text><rect class="b" x="830" y="385" width="120" height="50"/><text class="t b" x="890.0" y="405.5">those moves</text><text class="t b" x="890.0" y="424.5">more likely</text><polyline class="ln dash" points="590,385 590,325 646,325" marker-end="url(#ah)"/><polyline class="ln dash" points="890,385 890,325 834,325" marker-end="url(#ah)"/><text class="lab" x="596" y="362" style="text-anchor:start">repeat</text><text class="lab" x="884" y="362" style="text-anchor:end">repeat</text><polyline class="ln" points="740,442 740,462"/><polyline class="ln" points="635,462 845,462"/><polyline class="ln" points="635,462 635,486" marker-end="url(#ah)"/><polyline class="ln" points="845,462 845,486" marker-end="url(#ah)"/><text class="lab" x="740" y="478" style="text-anchor:middle">the odds are kept in</text><rect class="b" x="545" y="490" width="180" height="78"/><text class="tag b" x="635.0" y="515.0">TABLE</text><text class="t b" x="635.0" y="534.0">1 row per situation</text><text class="t b" x="635.0" y="553.0">~320,000 numbers</text><rect class="b" x="755" y="490" width="180" height="78"/><text class="tag b" x="845.0" y="515.0">NEURAL NETWORK</text><text class="t b" x="845.0" y="534.0">18 in → 64 → 13 out</text><text class="t b" x="845.0" y="553.0">2,061 weights</text><polyline class="ln" points="635,568 635,591" marker-end="url(#ah)"/><polyline class="ln" points="845,568 845,591" marker-end="url(#ah)"/><rect class="b" x="540" y="595" width="400" height="96"/><text class="lab" x="740" y="618" style="text-anchor:middle"><tspan font-weight='700'>How easy to beat (lower is better)</tspan></text><text class="lab" x="560" y="643" style="text-anchor:start">table</text><rect class="wd" x="710" y="632" width="170" height="14"/><text class="num" x="928" y="644" style="text-anchor:end">0.37</text><text class="lab" x="560" y="671" style="text-anchor:start">network</text><rect class="fl" x="710" y="660" width="133" height="14"/><text class="num" x="928" y="672" style="text-anchor:end">0.29</text><polyline class="ln" points="740,691 740,716" marker-end="url(#ah)"/><rect class="ls" x="540" y="720" width="400" height="50"/><text class="t ls" x="740.0" y="750.0"><tspan font-weight='700'>Lesson:</tspan> the network reuses what it learns</text><polyline class="ln" points="260,695 260,806" marker-end="url(#ah)"/><polyline class="ln" points="740,770 740,806" marker-end="url(#ah)"/><rect class="fin" x="200" y="810" width="600" height="80"/><text class="t fin" x="500" y="842"><tspan font-weight="700">Result: it learned to bluff on 1 in 3 opening bids</tspan></text><text class="t fin" x="500" y="868">but the same bluff every time → predictable → beatable</text></svg></div>
 
-    <div class="fbox wide">
-      <span class="ftag">The problem</span>
-      <p class="big">You can't see their die, so every "Liar!" is a guess.</p>
-      <div class="pair">
-        <div><b>Honest bot</b> says "one 4"<br>true 95% of the time &rarr; <b>don't call</b></div>
-        <div><b>Bluffer</b> says "one 4"<br>true 40% of the time &rarr; <b>call</b></div>
-      </div>
-      <p class="small">Same bid, opposite answer. You have to work out what their bids mean.</p>
-    </div>
-
-    <div class="farrow">&darr; we tried two ways</div>
-
-    <div class="lanes">
-      <div class="lane">
-        <div class="fbox">
-          <span class="ftag">1 &middot; Search (MCTS)</span>
-          <p class="big">Guess their die, play out lots of games, pick the best move.</p>
-        </div>
-        <div class="farrow">&darr;</div>
-        <div class="fbox">
-          <span class="ftag">How the guess changed it</span>
-          <div class="dbar"><span>guess every die equally</span><b class="track"><i class="neg" style="--w:45%"></i></b><em>&minus;0.24</em></div>
-          <div class="dbar"><span>guess using their bids</span><b class="track"><i class="pos" style="--w:6%"></i></b><em>+0.03</em></div>
-          <p class="small">points per hand vs the honest bot (line in the middle = 0)</p>
-        </div>
-        <div class="farrow">&darr;</div>
-        <div class="fbox out"><b>Lesson:</b> a bad guess can't be fixed by searching longer.</div>
-      </div>
-
-      <div class="lane">
-        <div class="fbox">
-          <span class="ftag">2 &middot; Learn (REINFORCE)</span>
-          <p class="big">Won the hand? Those moves get more likely. Lost? Less likely.</p>
-        </div>
-        <div class="farrow">&darr; what holds the odds?</div>
-        <div class="pair boxes">
-          <div class="fbox">
-            <span class="ftag">Table</span>
-            one row per situation<br><span class="num">~320,000 numbers</span><br>only learns what it has seen
-          </div>
-          <div class="fbox">
-            <span class="ftag">Neural network</span>
-            18 in &rarr; 64 &rarr; 13 out<br><span class="num">2,061 weights</span><br>lessons carry to similar spots
-          </div>
-        </div>
-        <div class="farrow">&darr; same 400,000 practice hands</div>
-        <div class="fbox">
-          <span class="ftag">How easy to beat (lower is better)</span>
-          <div class="hbar"><span>table</span><i style="--w:92%"></i><em>0.37</em></div>
-          <div class="hbar"><span>network</span><i class="win" style="--w:72%"></i><em>0.29</em></div>
-        </div>
-        <div class="farrow">&darr;</div>
-        <div class="fbox out"><b>Lesson:</b> the network generalises, so it's the one that would scale to five dice.</div>
-      </div>
-    </div>
-
-    <div class="farrow">&darr;</div>
-
-    <div class="fbox wide final">
-      <span class="ftag">Did it learn to bluff?</span>
-      <p class="big">Yes, about 1 in 3 opening bids. But usually the same bluff every time.</p>
-      <p><b>Biggest lesson:</b> being predictable is what gets you beaten.</p>
-    </div>
-
-    <p class="small next"><b>Next:</b> poker-style methods for unpredictable bluffing, five dice, real people. (We also dropped Q-learning to focus on one learning method we could fully explain.)</p>
-  </div>
+  <p class="small next"><b>Next:</b> poker-style methods for unpredictable bluffing, five dice, real people. We also dropped Q-learning to focus on one learning method we could fully explain.</p>
 
   <div class="nn-demo">
     <h2>Try our network</h2>

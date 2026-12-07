@@ -208,3 +208,23 @@ pre { font-family: var(--mono); font-size: 0.82rem; background: var(--white); bo
 .nn-demo h2 { margin-top: 0; }
 @media (max-width: 760px) { .lanes, .pair { grid-template-columns: 1fr; } .hbar, .dbar { grid-template-columns: 7.5rem 1fr 3rem; } }
 @media (max-width: 600px) { .nn-row { grid-template-columns: 1fr; gap: 4px; } #nnHidden { grid-template-columns: repeat(16, 14px); gap: 3px; } #nnHidden .nn-h { width: 14px; height: 14px; } }
+.flowwrap { overflow-x: auto; margin: 1rem 0 0.5rem; max-width: 1000px; }
+.flowsvg { display: block; width: 100%; min-width: 720px; height: auto; font-family: var(--serif); }
+.flowsvg rect.b { fill: var(--white); stroke: var(--ink); stroke-width: 2; }
+.flowsvg polygon.b { fill: var(--paper); stroke: var(--ink); stroke-width: 2; }
+.flowsvg rect.hw { fill: var(--wood); }
+.flowsvg rect.hf { fill: var(--felt); }
+.flowsvg rect.ls { fill: var(--paper); stroke: var(--ink); stroke-width: 2; stroke-dasharray: 6 4; }
+.flowsvg rect.fin { fill: var(--felt); }
+.flowsvg rect.wd { fill: var(--wood); }
+.flowsvg rect.fl { fill: var(--felt); }
+.flowsvg text { font-size: 16px; fill: var(--ink); text-anchor: middle; }
+.flowsvg text.hw, .flowsvg text.hf, .flowsvg text.fin { fill: var(--paper); }
+.flowsvg text.hw, .flowsvg text.hf { font-family: var(--mono); font-weight: 600; letter-spacing: 0.05em; }
+.flowsvg text.tag { font-family: var(--mono); font-size: 12px; fill: var(--wood); letter-spacing: 0.05em; }
+.flowsvg text.lab { font-size: 14.5px; }
+.flowsvg text.num { font-family: var(--mono); font-size: 14px; }
+.flowsvg .ln { fill: none; stroke: var(--ink); stroke-width: 2; }
+.flowsvg .ln.dash { stroke-dasharray: 5 4; }
+.flowsvg .zero { stroke: var(--ink); stroke-width: 1.5; }
+.flowsvg marker path { fill: var(--ink); }
