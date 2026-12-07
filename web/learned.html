@@ -17,75 +17,86 @@
 
 <main class="page">
   <h1>What we learned</h1>
-  <p class="lede">The project in our own words, plus the stuff that surprised us.</p>
+  <p class="lede">The whole project on one page. Read it top to bottom.</p>
 
-  <h2>Every "Liar!" is a bet</h2>
-  <p>
-    You can never see the other die, so calling Liar is always a guess. If you hold a 2 and someone says
-    "one 4", it's only true if they have a 4. Against our honest bot that's true about 95% of the time, so
-    calling Liar is a bad idea. Against the bluffer it's only about 40%, so calling is right. Same spot,
-    opposite answer. Most of the game is figuring out what the other player's claims actually mean.
-  </p>
+  <div class="flow">
 
-  <h2>How REINFORCE learns</h2>
-  <p>
-    It keeps odds for every move. After each hand, if it won, the moves it made get a bit more likely, and if
-    it lost, a bit less likely. Nobody tells it what a bluff is, it only ever sees +1 or −1. We also subtract
-    the average result first (the baseline), so a hand counts as "better or worse than usual". Without that,
-    our runs ended up all over the place.
-  </p>
+    <div class="fbox wide">
+      <span class="ftag">The problem</span>
+      <p class="big">You can't see their die, so every "Liar!" is a guess.</p>
+      <div class="pair">
+        <div><b>Honest bot</b> says "one 4"<br>true 95% of the time &rarr; <b>don't call</b></div>
+        <div><b>Bluffer</b> says "one 4"<br>true 40% of the time &rarr; <b>call</b></div>
+      </div>
+      <p class="small">Same bid, opposite answer. You have to work out what their bids mean.</p>
+    </div>
 
-  <h2>Table vs neural network</h2>
-  <p>
-    REINFORCE just needs some adjustable numbers that turn a situation into odds. Our first version used a
-    table: one row of odds for each of the ~25,000 situations. That's basically the simplest neural network
-    possible (one input per situation, no hidden layer). The problem is a row only learns when that exact
-    situation comes up, so nothing carries over.
-  </p>
-  <p>
-    Our network takes 18 inputs (your die and which bids were said), passes them through 64 hidden units,
-    and outputs a score per move. It has 2,061 weights instead of ~320,000 numbers. Because similar
-    situations share the same weights, a lesson in one spot helps in similar spots. With the same 400,000
-    practice hands it was harder to beat than the table (0.29 vs 0.37 exploitability, lower is better). The
-    table still beat each bot more precisely, since it can memorise one exact answer per situation. For the
-    real game with five dice, only the network would scale.
-  </p>
+    <div class="farrow">&darr; we tried two ways</div>
+
+    <div class="lanes">
+      <div class="lane">
+        <div class="fbox">
+          <span class="ftag">1 &middot; Search (MCTS)</span>
+          <p class="big">Guess their die, play out lots of games, pick the best move.</p>
+        </div>
+        <div class="farrow">&darr;</div>
+        <div class="fbox">
+          <span class="ftag">How the guess changed it</span>
+          <div class="dbar"><span>guess every die equally</span><b class="track"><i class="neg" style="--w:45%"></i></b><em>&minus;0.24</em></div>
+          <div class="dbar"><span>guess using their bids</span><b class="track"><i class="pos" style="--w:6%"></i></b><em>+0.03</em></div>
+          <p class="small">points per hand vs the honest bot (line in the middle = 0)</p>
+        </div>
+        <div class="farrow">&darr;</div>
+        <div class="fbox out"><b>Lesson:</b> a bad guess can't be fixed by searching longer.</div>
+      </div>
+
+      <div class="lane">
+        <div class="fbox">
+          <span class="ftag">2 &middot; Learn (REINFORCE)</span>
+          <p class="big">Won the hand? Those moves get more likely. Lost? Less likely.</p>
+        </div>
+        <div class="farrow">&darr; what holds the odds?</div>
+        <div class="pair boxes">
+          <div class="fbox">
+            <span class="ftag">Table</span>
+            one row per situation<br><span class="num">~320,000 numbers</span><br>only learns what it has seen
+          </div>
+          <div class="fbox">
+            <span class="ftag">Neural network</span>
+            18 in &rarr; 64 &rarr; 13 out<br><span class="num">2,061 weights</span><br>lessons carry to similar spots
+          </div>
+        </div>
+        <div class="farrow">&darr; same 400,000 practice hands</div>
+        <div class="fbox">
+          <span class="ftag">How easy to beat (lower is better)</span>
+          <div class="hbar"><span>table</span><i style="--w:92%"></i><em>0.37</em></div>
+          <div class="hbar"><span>network</span><i class="win" style="--w:72%"></i><em>0.29</em></div>
+        </div>
+        <div class="farrow">&darr;</div>
+        <div class="fbox out"><b>Lesson:</b> the network generalises, so it's the one that would scale to five dice.</div>
+      </div>
+    </div>
+
+    <div class="farrow">&darr;</div>
+
+    <div class="fbox wide final">
+      <span class="ftag">Did it learn to bluff?</span>
+      <p class="big">Yes, about 1 in 3 opening bids. But usually the same bluff every time.</p>
+      <p><b>Biggest lesson:</b> being predictable is what gets you beaten.</p>
+    </div>
+
+    <p class="small next"><b>Next:</b> poker-style methods for unpredictable bluffing, five dice, real people. (We also dropped Q-learning to focus on one learning method we could fully explain.)</p>
+  </div>
 
   <div class="nn-demo">
-    <p><b>Try it:</b> this is our trained network running in your browser. Pick a die and some bids.</p>
+    <h2>Try our network</h2>
+    <p class="small">This is the trained network running in your browser. Pick a die and some bids.</p>
     <div class="ctl"><b>Your die</b><span id="nnDie"></span></div>
     <div class="ctl"><b>Bids said so far</b><span id="nnBids"></span></div>
     <div class="nn-row"><b>Inputs</b><div id="nnInputs"></div></div>
     <div class="nn-row"><b>Hidden units</b><div><div id="nnHidden"></div><p class="note" id="nnFiring"></p></div></div>
     <div class="nn-row"><b>Odds out</b><ul id="nnOut"></ul></div>
   </div>
-
-  <h2>Did it actually learn to bluff?</h2>
-  <p>
-    Yes, but mostly in a fixed pattern. The self-play agent bluffs on about a third of its opening bids, but
-    usually the same bluff with the same die. If you played it enough you could spot that and punish it. That
-    was the biggest lesson for us: being predictable is what gets you beaten. "Exploitability" measures
-    exactly that, how much a player who knows your habits could win per hand against you.
-  </p>
-
-  <h2>MCTS</h2>
-  <p>
-    MCTS can't see the hidden die, so it guesses one and searches as if the guess were right. At first it
-    guessed every die equally, which meant it ignored what the other player said and called Liar way too
-    often (−0.24 per hand against the honest bot). Searching longer didn't help because the guess was the
-    problem. Once we weighted guesses by the bids, it went to +0.03.
-  </p>
-
-  <h2>What surprised us</h2>
-  <ul>
-    <li>Training against all three bots beat training on only the bluffer, even against the bluffer (0.61 vs
-      0.53). We think REINFORCE stops trying moves once their odds get close to zero.</li>
-    <li>The network was jumpy in self-play, so we average its odds over training checkpoints.</li>
-    <li>We started with Q-learning too, but dropped it to focus on one learning method we could fully explain.</li>
-  </ul>
-
-  <h2>What we'd do next</h2>
-  <p>Try methods built for unpredictable bluffing (like poker AIs use), scale the network up to five dice, and test against real people.</p>
 </main>
 
 <footer>
