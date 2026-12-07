@@ -142,6 +142,7 @@ The website is static (no server code). It loads the agents from `exports/*.json
 
 ## References
 - R. Sutton & A. Barto, *Reinforcement Learning: An Introduction* (2nd ed.): policy gradients and REINFORCE.
+- R. J. Williams (1992), *Simple Statistical Gradient-Following Algorithms for Connectionist Reinforcement Learning*: the original REINFORCE paper.
 - L. Kocsis & C. Szepesvári (2006), *Bandit based Monte-Carlo Planning*: UCT.
 - P. Cowling, E. Powley & D. Whitehouse (2012), *Information Set Monte Carlo Tree Search*: why determinization struggles with hidden information ("strategy fusion").
 - T. Neller & M. Lanctot (2013), *An Introduction to Counterfactual Regret Minimization*: Liar's Dice as a standard imperfect-information game.

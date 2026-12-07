@@ -87,6 +87,13 @@
     the resulting table.
   </p>
   <p>
+    Why keep both? REINFORCE only needs a policy with adjustable parameters that it can push in the direction
+    of the moves it played. A table is the simplest such policy: in network terms, a one-hot input per
+    situation wired straight to the move scores, with no hidden layer. Comparing it with a real network shows
+    what the hidden layer adds (sharing between similar situations) in a game small enough to measure both
+    exactly. For the five-dice game, only the network approach would scale.
+  </p>
+  <p>
     We first also built a Q-learning agent, but dropped it to keep the project focused on one learning
     method we could explain fully. REINFORCE practises against three scripted bots or against themselves. The bots differ only in two
     numbers: the bluffer bluffs 60% of the time and calls 30% of uncertain claims, the honest bot 5% and
@@ -192,6 +199,7 @@ python -m http.server                        # then open localhost:8000/web/</pr
   <h2>References</h2>
   <ul>
     <li>R. Sutton and A. Barto, <i>Reinforcement Learning: An Introduction</i>, 2nd ed., 2018. Policy gradients and REINFORCE (chapter 13).</li>
+    <li>R. J. Williams, "Simple Statistical Gradient-Following Algorithms for Connectionist Reinforcement Learning", Machine Learning, 1992. The original REINFORCE paper.</li>
     <li>L. Kocsis and C. Szepesv&aacute;ri, "Bandit based Monte-Carlo Planning", ECML 2006. UCT.</li>
     <li>P. Cowling, E. Powley and D. Whitehouse, "Information Set Monte Carlo Tree Search", IEEE TCIAIG, 2012. Determinization and strategy fusion.</li>
     <li>T. Neller and M. Lanctot, "An Introduction to Counterfactual Regret Minimization", 2013. Liar's Dice as a standard imperfect-information game.</li>

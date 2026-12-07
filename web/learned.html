@@ -110,6 +110,47 @@
     checkpoints, so its numbers can differ a little.</p>
   </div>
 
+  <h2>Why a network and not just a table?</h2>
+  <p>
+    A fair question, since most people meet REINFORCE together with neural networks. Here's how we think
+    about it.
+  </p>
+  <p>
+    <b>REINFORCE doesn't actually care what's inside.</b> All it needs is some set of adjustable numbers that
+    turn a situation into move probabilities, plus a way to work out which direction to nudge those numbers
+    so the moves it played become more likely. A table does that. A neural network does that too. The update
+    rule is the same: after a hand, push toward the moves you played, scaled by how much better or worse
+    than usual the hand went.
+  </p>
+  <p>
+    <b>A table is really just the simplest neural network.</b> Imagine a network with one input switch for each
+    of the 24,576 situations (only the current one is on), no hidden layer, and the switches wired straight to
+    the 13 move scores. The weights on each switch are exactly that situation's row in our table. So going from
+    the table to our network means two changes: describe the situation with 18 general switches instead of one
+    switch per situation, and add a layer of 64 detectors in between.
+  </p>
+  <p>
+    <b>That's what lets it share what it learns.</b> In the table, "holding a 2 after one 4" and "holding a 3
+    after one 4" are two unrelated pages; learning one teaches the other nothing. In the network both
+    situations switch on mostly the same inputs, so the same detectors react, and a lesson learned in one
+    spot also nudges the other. That's why it got harder to beat with the same amount of practice (0.29
+    against 0.37).
+  </p>
+  <p>
+    <b>So why did we keep the table at all?</b> Two reasons. First, it's the baseline: saying "the network
+    learns faster and has fewer blind spots" only means something next to what it's faster than. Second, in a
+    game this small the table is a fair option. It can memorise an exact answer for every situation, which is
+    exactly why it beats each bot so precisely, and why it has blind spots everywhere it didn't practise.
+  </p>
+  <p>
+    <b>When would you need the network for sure?</b> In the real game with five dice each, there are billions
+    of situations. A table would need a page for every one of them, and most pages would never get filled in
+    during training. The network doesn't need a page per situation, so it can still make a sensible guess in
+    spots it has never seen. That's the real reason neural networks and REINFORCE usually go together, and
+    it's also how the original REINFORCE paper (Williams, 1992) presented it: as a learning rule for neural
+    networks.
+  </p>
+
   <h2>Table vs network: what happened</h2>
   <ul>
     <li><b>In self-play, the network did better with the same practice.</b> After 400,000 hands each, the
