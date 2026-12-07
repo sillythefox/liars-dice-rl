@@ -20,7 +20,6 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from liarsdice import bots, evaluate as ev                      # noqa: E402
 from liarsdice.mcts import DeterminizedMCTS                     # noqa: E402
 from liarsdice.policy import TabularPolicy                      # noqa: E402
-from liarsdice.qlearning import QLearner                        # noqa: E402
 from liarsdice.reinforce import Reinforce                       # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
@@ -40,10 +39,8 @@ def main():
 
     # name -> (constructor, training opponent, episodes, description)
     runs = {
-        "q_bluffer": (lambda: QLearner(seed=args.seed), opp["bluffer"], 400_000, "Q-learning trained vs the bluffer bot"),
-        "q_mixed":   (lambda: QLearner(seed=args.seed), mixed, 400_000, "Q-learning trained vs all three bots"),
-        "q_self":    (lambda: QLearner(seed=args.seed), "self", 400_000, "Q-learning self-play"),
         "pg_bluffer": (lambda: Reinforce(seed=args.seed), opp["bluffer"], 400_000, "REINFORCE trained vs the bluffer bot"),
+        "pg_mixed":  (lambda: Reinforce(seed=args.seed), mixed, 400_000, "REINFORCE trained vs all three bots"),
         "pg_self":   (lambda: Reinforce(seed=args.seed), "self", 1_000_000, "REINFORCE self-play"),
     }
 

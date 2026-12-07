@@ -11,7 +11,6 @@ from liarsdice.game import (LEGAL, LIAR, NUM_MASKS, action_name, claim_true, is_
                             liar_payoff, play_hand, to_move)
 from liarsdice.mcts import DeterminizedMCTS                   # noqa: E402
 from liarsdice.policy import TabularPolicy                    # noqa: E402
-from liarsdice.qlearning import QLearner                      # noqa: E402
 from liarsdice.reinforce import Reinforce                     # noqa: E402
 
 
@@ -77,10 +76,10 @@ def test_hand_runs():
     assert r in (1, -1) and hist[-1][3] == LIAR
 
 
-def test_qlearning_learns_to_beat_bot():
+def test_reinforce_learns_to_beat_bot():
     b = bots.preset("bluffer")
-    q = QLearner(seed=0).train(b, 30_000)
-    assert ev.head_to_head(q.policy(), b) > ev.head_to_head(TabularPolicy.uniform(), b) + 0.5
+    r = Reinforce(seed=0).train(b, 30_000)
+    assert ev.head_to_head(r.policy(), b) > ev.head_to_head(TabularPolicy.uniform(), b) + 0.5
 
 
 def test_reinforce_improves_in_selfplay():

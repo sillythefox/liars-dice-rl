@@ -1,1 +1,1 @@
-"""Liar's Dice (1 die each): MCTS, Q-learning and REINFORCE agents with exact evaluation."""
+"""Liar's Dice (1 die each): MCTS and REINFORCE agents with exact evaluation."""

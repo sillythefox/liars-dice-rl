@@ -1,7 +1,7 @@
 """Policies as probability tables.
 
 A TabularPolicy stores probs[die-1, mask, action] for all 24,576 information
-sets. Every learned agent (Q-learning, REINFORCE) and every scripted bot can be
+sets. Every learned agent (REINFORCE) and every scripted bot can be
 turned into one, which lets evaluate.py compute exact values.
 """
 from __future__ import annotations

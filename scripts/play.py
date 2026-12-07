@@ -1,10 +1,10 @@
 """Terminal demo: watch two agents play, or play against one yourself.
 
-    python scripts/play.py --watch q_self pg_self          # watch two trained agents
+    python scripts/play.py --watch pg_self pg_mixed        # watch two trained agents
     python scripts/play.py --watch mcts bot_bluffer         # MCTS vs a scripted bot
     python scripts/play.py --play pg_self                   # you vs an agent
 
-Agent names: any file in models/ (e.g. q_bluffer, pg_self), mcts, random,
+Agent names: any file in models/ (e.g. pg_bluffer, pg_self), mcts, random,
 or bot_bluffer / bot_honest / bot_caller. Run scripts/train.py first.
 """
 import argparse

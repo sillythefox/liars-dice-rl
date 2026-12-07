@@ -1,14 +1,14 @@
 """Tabular REINFORCE (policy gradient, Lecture 11).
 
-Unlike Q-learning, the agent stores a *probability* for every move:
+The agent stores a *probability* for every move:
     pi(a | s) = softmax(theta[s, :]) over the legal actions
 After each hand with final reward G (+1/-1), for every decision (s, a) it made:
     theta[s, b] += lr * (G - baseline) * (1[b == a] - pi(b | s))     for each legal b
 (the gradient of log pi(a|s) for a softmax policy). The baseline is a running
 average of past rewards; subtracting it reduces variance without adding bias.
 
-Because the policy stays stochastic, it can learn to MIX bids, i.e. bluff only
-some of the time, which a greedy Q-learner cannot do.
+Because the policy stays stochastic, it is able to MIX bids, i.e. bluff only
+some of the time. In practice most of its moves still end up nearly fixed.
 average_policy() returns the visit-weighted average of the policy over training
 (self-play learners often oscillate; the average is sometimes more stable).
 """
@@ -21,7 +21,17 @@ import numpy as np
 
 from .game import LEGAL, LIAR, LIAR_PAYOFF, NUM_ACTIONS, NUM_FACES, NUM_MASKS, TO_MOVE
 from .policy import TabularPolicy
-from .qlearning import sample_from
+
+
+def sample_from(probs_row, mask, rand):
+    """Sample a legal action from a probability row (fast, no numpy rng)."""
+    r = rand.random()
+    acts = LEGAL[mask]
+    for a in acts:
+        r -= probs_row[a]
+        if r <= 0:
+            return a
+    return acts[-1]
 
 
 class Reinforce:
