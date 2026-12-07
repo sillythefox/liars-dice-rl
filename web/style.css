@@ -163,3 +163,18 @@ table.results td.n { text-align: right; }
 table.results tr.ref td { font-style: italic; }
 .note { font-size: 0.9rem; }
 pre { font-family: var(--mono); font-size: 0.82rem; background: var(--white); border-left: 4px solid var(--felt); padding: 0.7rem 1rem; overflow-x: auto; max-width: 48rem; }
+
+.nn-demo { border-top: 2px solid var(--ink); padding-top: 12px; margin: 18px 0 8px; }
+.nn-demo .ctl { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0 12px; }
+.nn-demo .ctl b { min-width: 130px; }
+.nn-demo .ctl button { padding: 4px 10px; font-size: 15px; }
+.nn-demo .ctl button.picked { background: var(--ink); color: var(--paper); }
+.nn-row { display: grid; grid-template-columns: 150px 1fr; gap: 14px; align-items: start; margin: 10px 0; }
+.nn-row > b { font-size: 16px; }
+.nn-in { display: inline-block; font-family: var(--mono); font-size: 12px; padding: 3px 6px; margin: 2px; border: 1px solid var(--ink); background: var(--paper); }
+.nn-in.on { background: var(--felt); color: var(--white); border-color: var(--felt); }
+#nnHidden { display: grid; grid-template-columns: repeat(16, 18px); gap: 4px; }
+.nn-h { width: 18px; height: 18px; background: var(--wood); display: block; }
+#nnOut { list-style: none; padding: 0; margin: 0; max-width: 460px; }
+#nnOut li { display: grid; grid-template-columns: 70px 1fr 44px; gap: 8px; align-items: center; margin: 4px 0; }
+#nnOut .bar { height: 12px; background: var(--felt); display: block; }

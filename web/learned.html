@@ -62,6 +62,70 @@
     big spread); with it, they all landed near 0.27.
   </p>
 
+  <h2>The neural network, explained super simply</h2>
+  <p>
+    So far we described REINFORCE keeping its probabilities in a <b>table</b>. Think of the table as a giant
+    notebook with one page for every possible situation (your die plus the bids so far), about 25,000
+    pages. Each page holds the odds for every move. The catch: a page only gets updated when that
+    <i>exact</i> situation comes up. Learning something on one page teaches the other pages nothing.
+  </p>
+  <p>
+    A <b>neural network</b> replaces the notebook with a small machine that has 2,061 knobs. Instead of
+    looking up a page, it works out the odds every time, in three steps:
+  </p>
+  <ol>
+    <li><b>Switches in.</b> It looks at 18 on/off switches: which die you hold (6 switches, one is on) and
+      which bids have been said (12 switches).</li>
+    <li><b>Detectors.</b> It has 64 "detectors". Each one looks at all 18 switches, adds them up using its own
+      knob settings, and fires if the total comes out positive. Nobody tells a detector what to look for.
+      One might end up firing for something like "someone said 4s and I don't hold a 4", just because that
+      turned out to be useful for winning.</li>
+    <li><b>Scores out.</b> Each move gets a score by adding up the detectors (with more knobs), and the scores
+      are turned into probabilities that add up to 100%.</li>
+  </ol>
+  <p>
+    <b>Learning is the same REINFORCE idea:</b> after a win, make the moves it played more likely; after a
+    loss, less likely. But there's no page to edit, so it turns every knob a tiny bit in whichever direction
+    would have made those moves more likely. Working out how much each knob was "to blame" for a move is
+    called <b>backpropagation</b>: the blame flows backwards from the scores, through the detectors, to the
+    knobs.
+  </p>
+  <p>
+    <b>Why bother?</b> The knobs are shared by every situation. So when it learns something holding a 2 after
+    "one 4", that also nudges how it plays in similar spots, like holding a 3 after "one 4". It learns from
+    fewer hands and has fewer weird blind spots. The flip side: it can't be perfectly tuned for every single
+    situation the way a notebook page can.
+  </p>
+
+  <div class="nn-demo">
+    <p><b>Try it.</b> This is our real trained network running in your browser. Pick your die and the bids
+    that have been said, and watch what it does.</p>
+    <div class="ctl"><b>Your die</b><span id="nnDie"></span></div>
+    <div class="ctl"><b>Bids said so far</b><span id="nnBids"></span></div>
+    <div class="nn-row"><b>1. Switches in</b><div id="nnInputs"></div></div>
+    <div class="nn-row"><b>2. Detectors</b><div><div id="nnHidden"></div><p class="note" id="nnFiring"></p></div></div>
+    <div class="nn-row"><b>3. Odds out</b><ul id="nnOut"></ul></div>
+    <p class="note">Brighter squares are detectors firing harder. This is the network at the end of training;
+    the "Neural net, self-play" agent on the Play and Watch pages averages its odds over many training
+    checkpoints, so its numbers can differ a little.</p>
+  </div>
+
+  <h2>Table vs network: what happened</h2>
+  <ul>
+    <li><b>In self-play, the network did better with the same practice.</b> After 400,000 hands each, the
+      network's exploitability was 0.29 and the table's 0.37 (averaged over 3 runs), and the network also beat
+      every bot by more. The table only reached 0.25 after a full million hands.</li>
+    <li><b>Against the bots, it's a tradeoff.</b> The table memorised a counter to each bot (0.61, 0.53 and 0.62
+      per hand) but is very easy to exploit (0.84). The network beat the bluffer even harder (0.64) but was
+      weaker against the honest bot and the caller (about 0.29 each), and much harder to exploit (0.49). It
+      can't memorise a perfect answer for every situation, so it also doesn't leave as many holes.</li>
+    <li><b>The network was jumpy in self-play.</b> From one checkpoint to the next, its exploitability bounced
+      anywhere between about 0.15 and 0.5, because it keeps overreacting to its own latest habits. So we
+      average its odds over the last three quarters of training, kind of like judging a player on their last
+      30 games instead of just the latest one.</li>
+    <li><b>It's tiny.</b> 2,061 knobs, versus about 320,000 numbers in the table.</li>
+  </ul>
+
   <h2>Did it actually learn to bluff?</h2>
   <p>
     Yes, but not the way we first expected. Our self-play agent bluffs on about a third of its opening
@@ -84,8 +148,8 @@
   </p>
   <p>
     Because our game is tiny (one die each), we could work this out exactly by checking every possible
-    situation. That's also why we used tables instead of a neural network: there are only about 25,000
-    situations, so every one gets its own exact numbers.
+    situation, about 25,000 of them. That works for the neural network too: we just ask it about every
+    situation and check the answers the same way.
   </p>
   <p>
     The tradeoff we kept seeing: agents trained against the bots beat them well (0.61, 0.53 and 0.62 per
@@ -138,8 +202,11 @@
   <ul>
     <li><b>Bluff more randomly.</b> Methods built for hidden-information games, like the ones poker AIs use,
       aim for strategies that nobody can exploit. That's the natural next step.</li>
-    <li><b>Play more of the real game.</b> Real Liar's Dice has five dice each. Tables wouldn't fit anymore, so
-      we'd need a neural network to fill in situations it has never seen.</li>
+    <li><b>Play more of the real game.</b> Real Liar's Dice has five dice each, which means billions of
+      situations. A table can't hold that, but our network could be scaled up for it, since it doesn't need a
+      page for every situation.</li>
+    <li><b>Make the network steadier in self-play.</b> Right now we smooth out its swings by averaging. Playing
+      against a pool of its older selves instead of only its newest self is a common fix we'd try next.</li>
     <li><b>Test against people.</b> Our bots follow two fixed numbers. Real players change their style
       mid-game, which none of our tests covered.</li>
   </ul>
@@ -152,6 +219,8 @@
     <li><b>Self-play:</b> the agent learns by playing against itself.</li>
     <li><b>Baseline:</b> judging a hand as better or worse than usual instead of just win or lose.</li>
     <li><b>Determinization:</b> guessing the hidden die and then searching as if you could see it.</li>
+    <li><b>Neural network:</b> a function with adjustable knobs (weights) that turns inputs into scores.</li>
+    <li><b>Backpropagation:</b> working out how much each knob contributed, so you know which way to turn it.</li>
   </ul>
 </main>
 
@@ -159,5 +228,6 @@
   Yadanshee Parikh and Nirupam &middot; CSE 352, Fall 2026 &middot;
   <a href="https://github.com/sillythefox/liars-dice-rl">code on GitHub</a>
 </footer>
+<script src="js/netviz.js"></script>
 </body>
 </html>

@@ -32,6 +32,8 @@
     <tbody>
       <tr><td>REINFORCE, trained vs bluffer</td><td class="n">0.856</td><td class="n">0.540</td><td class="n">0.060</td><td class="n">0.210</td><td class="n">0.00</td></tr>
       <tr><td>REINFORCE, trained vs all 3 bots</td><td class="n">0.833</td><td class="n"><b>0.613</b></td><td class="n"><b>0.534</b></td><td class="n"><b>0.618</b></td><td class="n">0.00</td></tr>
+      <tr><td>Neural net REINFORCE, trained vs all 3 bots</td><td class="n">0.417</td><td class="n">0.631</td><td class="n">0.225</td><td class="n">0.185</td><td class="n">0.33</td></tr>
+      <tr><td>Neural net REINFORCE, self-play (averaged)</td><td class="n">0.318</td><td class="n">0.499</td><td class="n">0.335</td><td class="n">0.417</td><td class="n">0.16</td></tr>
       <tr><td>REINFORCE, self-play</td><td class="n"><b>0.248</b></td><td class="n">0.313</td><td class="n">0.224</td><td class="n">0.263</td><td class="n">0.33</td></tr>
       <tr><td>MCTS, uniform guesses (8 &times; 200)<sup>*</sup></td><td>n/a</td><td class="n">0.29</td><td class="n">&minus;0.24</td><td class="n">&minus;0.14</td><td>n/a</td></tr>
       <tr><td>MCTS, guesses weighted by bids (8 &times; 200)<sup>*</sup></td><td>n/a</td><td class="n">0.29</td><td class="n">0.03</td><td class="n">0.07</td><td>n/a</td></tr>
@@ -68,11 +70,29 @@
   </div>
 
   <div class="chart">
+    <img src="charts/nn_vs_table.png" alt="Bar charts comparing tabular and neural-network REINFORCE after 400,000 hands, in self-play and against all three bots">
+    <div>
+      <h3>Table vs neural network</h3>
+      <p>Same REINFORCE rule, same 400,000 hands, 3 seeds each. In self-play the network is less exploitable
+      (0.29 against 0.37) and scores higher against every bot. Trained against the bots, the table wins more
+      against the honest bot and the caller (0.53 and 0.62 against about 0.29) but is far easier to exploit
+      (0.84 against 0.49).</p>
+      <p>The table gives every situation its own numbers, so it can memorise a counter for each bot but leaves
+      holes everywhere else. The network shares 2,061 weights across all situations, so what it learns in one
+      spot carries over to similar ones. That makes it learn faster and leaves fewer holes, but it cannot
+      fine-tune every situation separately. In self-play its strategy swings between checkpoints, so we score
+      its strategy averaged over the last three quarters of training.</p>
+    </div>
+  </div>
+
+  <div class="chart">
     <img src="charts/training_curves.png" alt="Exploitability of the five trained agents during training">
     <div>
       <h3>Exploitability during training</h3>
-      <p>The two agents trained on bots are above 0.8 from the first checkpoint and stay there. REINFORCE
-      self-play bounces around early (0.36 to 0.44) and then settles at 0.25.</p>
+      <p>The two table agents trained on bots are above 0.8 from the first checkpoint and stay there. Table
+      self-play bounces around early (0.36 to 0.44) and then settles at 0.25. The network trained on bots
+      settles around 0.42. The network in self-play (raw, before averaging) keeps jumping between about 0.17
+      and 0.50.</p>
       <p>Training against a fixed bot only teaches it to punish that bot, so nothing ever pushes its own
       habits to become less predictable. In self-play, every habit it develops gets punished by its own
       next version, so it slowly becomes harder to read.</p>

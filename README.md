@@ -10,6 +10,7 @@ We compare two ways of playing a bluffing game with hidden information, search a
 |---|---|---|
 | **Determinized MCTS** | Guess the opponent's hidden die, run UCT tree search as if it were visible, repeat and vote. Our addition: weight the guesses by what the opponent's bids say | Games: MCTS |
 | **REINFORCE** | Learn a *probability* for every bid with policy gradient, so it can mix in bluffs | RL: policy gradient |
+| **REINFORCE with a neural network** | Same rule, but a small network (18 inputs → 64 hidden ReLU units → 13 move scores, 2,061 weights, numpy from scratch) produces the probabilities instead of a table | RL: policy gradient, function approximation |
 
 They train against scripted opponents with human-like styles (a bluffer, an honest player and a paranoid caller) or against themselves (self-play).
 
@@ -37,6 +38,8 @@ The game is small enough to compute values **exactly** instead of estimating the
 |---|---|---|---|---|---|
 | REINFORCE, trained vs bluffer | 0.856 | 0.540 | 0.060 | 0.210 | 0.00 |
 | REINFORCE, trained vs all 3 bots | 0.833 | **0.613** | **0.534** | **0.618** | 0.00 |
+| Neural net REINFORCE, trained vs all 3 bots | 0.417 | 0.631 | 0.225 | 0.185 | 0.33 |
+| Neural net REINFORCE, self-play (averaged) | 0.318 | 0.499 | 0.335 | 0.417 | 0.16 |
 | REINFORCE, self-play | **0.248** | 0.313 | 0.224 | 0.263 | 0.33 |
 | Determinized MCTS, uniform guesses (8 × 200), seed 0 | n/a | 0.195 | −0.470 | −0.387 | n/a |
 | Determinized MCTS, uniform guesses, mean of 8 seeds | n/a | 0.29 | −0.24 | −0.14 | n/a |
@@ -72,6 +75,7 @@ Against the honest bot it improved in all 8 seeds (average gain 0.27 ± 0.07 sta
 |---|---|---|
 | `pg_episodes` | Self-play exploitability 0.65 (20k hands) → 0.36 (100k) → 0.37 (300k) → 0.25 (1M). | Each update is a small nudge from one noisy hand, so self-play needs a lot of hands. |
 | `train_opponent` | Training on all three bots is best or within 0.02 everywhere (0.61 / 0.53 / 0.62). Bluffer-trained: 0.53 vs bluffer, 0.03 vs honest. Self-play: 0.28–0.34 vs bots, exploitability 0.37 vs 0.84–0.86. | Training on a liar teaches calling Liar a lot. It even underperforms against the bluffer: once a move's probability nears zero REINFORCE stops trying it, and varied opponents keep it exploring. |
+| `nn_vs_table` | Same 400k hands. Self-play: network exploitability 0.29 vs table 0.37, and higher vs every bot. Vs all bots: table 0.61 / 0.53 / 0.62 but exploitability 0.84; network 0.64 / 0.29 / 0.30, exploitability 0.49. | The network shares its weights across situations: it learns faster and leaves fewer holes, but can't memorise a separate counter for every situation. Its self-play strategy swings between checkpoints, so it is scored averaged over the last 3/4 of training. |
 | `pg_baseline` | Exploitability 0.267 ± 0.005 with, 0.334 ± 0.070 without. | The baseline cuts gradient noise, so seeds end in the same place. |
 | `pg_lr` | 0.1 best (0.27). 0.01 too slow (0.38). 0.5 unstable (0.57). | Big steps in self-play make both sides overreact to each other. |
 | `mcts_iterations` | 25 → 100 iterations: −0.53 → −0.27 vs honest. 400: no further gain. | Searching harder can't fix a wrong guess of the hidden die. |
@@ -99,6 +103,7 @@ liarsdice/
   evaluate.py    exact head-to-head values, best response, exploitability, bluff stats, simulate()
   mcts.py        determinized MCTS (UCT + random rollouts), belief="uniform" or "model"
   reinforce.py   tabular REINFORCE (softmax policy gradient) with optional baseline
+  nn_reinforce.py  REINFORCE with a small numpy neural network, plus checkpoint averaging for self-play
 scripts/
   train.py            train all agents -> models/, exports/, results/baseline.json, results/training_curves.json
   run_experiments.py  tweak experiments for the report -> results/exp_*.csv
@@ -114,7 +119,7 @@ results/              baseline numbers, training curves, experiment CSVs
 ## Running it
 ```bash
 pip install -r requirements.txt
-python -m pytest -q                         # 14 tests, a few seconds
+python -m pytest -q                         # 16 tests, a few seconds
 python scripts/train.py                     # trains everything (about 1 minute on a fast machine; may take a few minutes on a laptop)
 python scripts/train.py --quick             # 5% of the training, as a smoke test
 python scripts/run_experiments.py --list    # see the tweak experiments
@@ -132,7 +137,7 @@ The website is static (no server code). It loads the agents from `exports/*.json
 `policy[die - 1][mask]` is a list of `[action, probability]` pairs. `mask` is the bid history as a 12-bit integer: bit *b* is set if bid *b* was made. Bid *b* means quantity `b // 6 + 1` of face `b % 6 + 1`; action 12 is "Liar!". The player to move is `(number of set bits) % 2`. The same rules are in `liarsdice/game.py`.
 
 ## Who did what
-- **Yadanshee Parikh:** game engine, scripted bots, determinized MCTS, REINFORCE, exact evaluation and exploitability, training script, experiment runner, terminal demo, first README, the switch to REINFORCE only (new training experiments) and the What we learned page.
+- **Yadanshee Parikh:** game engine, scripted bots, determinized MCTS, REINFORCE, exact evaluation and exploitability, training script, experiment runner, terminal demo, first README, the switch to REINFORCE only (new training experiments), the neural-network REINFORCE and the What we learned page.
 - **Nirupam:** ran the experiments and made the charts, MCTS that reads the opponent's bids (plus its experiment and test), the website (rules and MCTS ported to JavaScript), the About page and this README update.
 
 ## References

@@ -4,6 +4,8 @@ import { MCTS } from "./mcts.js";
 export const AGENTS = [
   { id: "pg_self", label: "REINFORCE, self-play", kind: "table" },
   { id: "pg_mixed", label: "REINFORCE, trained vs all three bots", kind: "table" },
+  { id: "nn_self", label: "Neural net REINFORCE, self-play", kind: "table" },
+  { id: "nn_mixed", label: "Neural net REINFORCE, trained vs all three bots", kind: "table" },
   { id: "pg_bluffer", label: "REINFORCE, trained vs the bluffer", kind: "table" },
   { id: "mcts_model", label: "MCTS, reads the bids", kind: "mcts", belief: "model" },
   { id: "mcts_uniform", label: "MCTS, uniform guesses", kind: "mcts", belief: "uniform" },
