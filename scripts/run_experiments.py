@@ -1,7 +1,7 @@
 """Tweak experiments for the report: change one setting at a time, measure the effect.
 
     python scripts/run_experiments.py --list                 # show all experiments
-    python scripts/run_experiments.py --only q_alpha q_method # run some
+    python scripts/run_experiments.py --only pg_lr mcts_belief # run some
     python scripts/run_experiments.py                         # run all
     python scripts/run_experiments.py --quick                 # tiny version (smoke test)
     python scripts/run_experiments.py --seeds 3               # repeat with 3 seeds (error bars)
@@ -20,7 +20,6 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from liarsdice import bots, evaluate as ev           # noqa: E402
 from liarsdice.mcts import DeterminizedMCTS          # noqa: E402
-from liarsdice.qlearning import QLearner             # noqa: E402
 from liarsdice.reinforce import Reinforce            # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
@@ -31,23 +30,14 @@ OPPONENTS = {"bluffer": OPP["bluffer"], "honest": OPP["honest"], "caller": OPP["
 # name -> (question it answers, list of (setting label, factory(seed) -> trained-agent-builder))
 # Each factory returns (agent, training opponent, episodes).
 EXPERIMENTS = {
-    "q_alpha": ("Q-learning: effect of the learning rate alpha (trained vs bluffer)",
-                [(f"alpha={a}", lambda s, a=a: (QLearner(alpha=a, seed=s), "bluffer", 200_000)) for a in (0.01, 0.05, 0.2, 0.5)]),
-    "q_epsilon": ("Q-learning: effect of exploration epsilon (trained vs bluffer)",
-                  [(f"epsilon={e}", lambda s, e=e: (QLearner(epsilon=e, seed=s), "bluffer", 200_000)) for e in (0.01, 0.1, 0.3, 0.5)]),
-    "q_method": ("Q-learning vs SARSA vs Monte Carlo targets (trained vs bluffer)",
-                 [(m, lambda s, m=m: (QLearner(method=m, seed=s), "bluffer", 200_000)) for m in ("q", "sarsa", "mc")]),
-    "q_episodes": ("Q-learning: how much training is enough? (trained vs bluffer)",
-                   [(f"{n:,}", lambda s, n=n: (QLearner(seed=s), "bluffer", n)) for n in (5_000, 20_000, 100_000, 400_000)]),
-    "train_opponent": ("Who you train against: does it generalise to other opponents? (Q-learning)",
-                       [(o, lambda s, o=o: (QLearner(seed=s), o, 400_000)) for o in ("bluffer", "honest", "caller", "mixed", "self")]),
+    "pg_episodes": ("REINFORCE: how much self-play training is enough?",
+                    [(f"{n:,}", lambda s, n=n: (Reinforce(seed=s), "self", n)) for n in (20_000, 100_000, 300_000, 1_000_000)]),
+    "train_opponent": ("Who you train against: does it generalise to other opponents? (REINFORCE)",
+                       [(o, lambda s, o=o: (Reinforce(seed=s), o, 400_000)) for o in ("bluffer", "honest", "caller", "mixed", "self")]),
     "pg_baseline": ("REINFORCE with vs without a baseline (self-play)",
                     [(f"baseline={b}", lambda s, b=b: (Reinforce(baseline=b, seed=s), "self", 500_000)) for b in (True, False)]),
     "pg_lr": ("REINFORCE: learning rate (self-play)",
               [(f"lr={lr}", lambda s, lr=lr: (Reinforce(lr=lr, seed=s), "self", 500_000)) for lr in (0.01, 0.1, 0.5)]),
-    "q_vs_pg_self": ("Self-play: greedy Q-learning vs stochastic REINFORCE",
-                     [("Q-learning", lambda s: (QLearner(seed=s), "self", 500_000)),
-                      ("REINFORCE", lambda s: (Reinforce(seed=s), "self", 500_000))]),
     "mcts_iterations": ("MCTS: iterations per determinization",
                         [(f"iters={n}", lambda s, n=n: (DeterminizedMCTS(iterations=n, seed=s), None, 0)) for n in (25, 100, 400)]),
     "mcts_determinizations": ("MCTS: number of sampled guesses of the hidden die",

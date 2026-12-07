@@ -117,34 +117,30 @@ def line_chart(name, title, xlabel, xs, log=False):
     save(fig, name)
 
 
-def q_episodes():
-    data = load("q_episodes")
+def pg_episodes():
+    data = load("pg_episodes")
     xs = [int(s.replace(",", "")) for s in data]
     fig, ax = plt.subplots(figsize=(6.5, 3.6))
-    for col, colour, label in (("exploitability", INK, "exploitability (lower = safer)"),
-                               ("vs_bluffer", WOOD, "score vs the bluffer it trains on")):
-        m = [ms(data[s], col)[0] for s in data]
-        e = [ms(data[s], col)[1] for s in data]
-        ax.errorbar(xs, m, yerr=e, marker="o", capsize=3, color=colour, label=label)
-    ax.axhline(0.681, color=WOOD, ls=":", lw=1)
-    ax.text(xs[0], 0.695, "best possible vs the bluffer (0.681)", fontsize=8, color=WOOD)
+    m = [ms(data[s], "exploitability")[0] for s in data]
+    e = [ms(data[s], "exploitability")[1] for s in data]
+    ax.errorbar(xs, m, yerr=e, marker="o", capsize=3, color=INK, label="exploitability (lower = safer)")
+    for i, v in enumerate(m):
+        ax.text(xs[i] * 1.08, v + 0.02, f"{v:.2f}", ha="left", fontsize=9)
     ax.set_xscale("log")
     ax.set_xticks(xs, [f"{x:,}" for x in xs])
     ax.minorticks_off()
-    ax.set_xlabel("training hands")
-    ax.set_ylim(0.4, 0.9)
-    ax.legend(fontsize=9, loc="lower right")
-    ax.set_title("Q-learning vs the bluffer: more training")
+    ax.set_xlabel("self-play training hands")
+    ax.set_ylabel("exploitability (lower = safer)")
+    ax.set_ylim(0, 1)
+    ax.set_title("REINFORCE self-play: more training")
     fig.tight_layout()
-    save(fig, "q_episodes")
+    save(fig, "pg_episodes")
 
 
 def training_curves():
     curves = json.load(open(os.path.join(ROOT, "results", "training_curves.json")))
-    style = {"q_bluffer": (WOOD, "-"), "q_mixed": (FELT, "-"), "q_self": (INK, "-"),
-             "pg_bluffer": (WOOD, "--"), "pg_self": (INK, "--")}
-    names = {"q_bluffer": "Q-learning vs bluffer", "q_mixed": "Q-learning vs all bots",
-             "q_self": "Q-learning self-play", "pg_bluffer": "REINFORCE vs bluffer",
+    style = {"pg_bluffer": (WOOD, "-"), "pg_mixed": (FELT, "-"), "pg_self": (INK, "-")}
+    names = {"pg_bluffer": "REINFORCE vs bluffer", "pg_mixed": "REINFORCE vs all bots",
              "pg_self": "REINFORCE self-play"}
     fig, ax = plt.subplots(figsize=(6.5, 3.6))
     for k, pts in curves.items():
@@ -180,40 +176,17 @@ def train_opponent():
     ax.tick_params(length=0)
     for s in ax.spines.values():
         s.set_visible(False)
-    ax.set_title("Q-learning: who you train against (bold = best in column)")
+    ax.set_title("REINFORCE: who you train against (bold = best in column)")
     fig.tight_layout()
     save(fig, "train_opponent")
 
 
-def q_vs_pg_self():
-    data = load("q_vs_pg_self")
-    labels = list(data)
-    fig, (a1, a2) = plt.subplots(1, 2, figsize=(7.5, 3.4), gridspec_kw={"width_ratios": [1, 1]})
-    for ax, col, title, colour in ((a1, "exploitability", "Exploitability (lower = safer)", INK),
-                                   (a2, "opening_bluff_rate", "Opening bids that are bluffs", WOOD)):
-        m = [ms(data[s], col)[0] for s in labels]
-        e = [ms(data[s], col)[1] for s in labels]
-        ax.bar(range(2), m, 0.5, yerr=e, capsize=4, color=colour, error_kw={"ecolor": FELT if colour == INK else INK})
-        for i, v in enumerate(m):
-            ax.text(i + 0.28, v, f"{v:.2f}", va="center", fontsize=9)
-        ax.set_xticks(range(2), labels)
-        ax.set_ylim(0, 0.7)
-        ax.set_title(title)
-    fig.suptitle("Self-play: Q-learning vs REINFORCE", x=0.01, ha="left", fontsize=13)
-    fig.tight_layout()
-    save(fig, "q_vs_pg_self")
-
-
 def main():
-    q_episodes()
+    pg_episodes()
     training_curves()
     train_opponent()
-    bar_chart("q_method", "Q-learning update rule (trained vs the bluffer)", ["Q-learning", "SARSA", "Monte Carlo"])
-    bar_chart("q_alpha", "Q-learning learning rate alpha", ["0.01", "0.05", "0.2", "0.5"])
-    bar_chart("q_epsilon", "Q-learning exploration epsilon", ["0.01", "0.1", "0.3", "0.5"])
     bar_chart("pg_baseline", "REINFORCE self-play: baseline on or off", ["with baseline", "without"])
     bar_chart("pg_lr", "REINFORCE self-play: learning rate", ["0.01", "0.1", "0.5"])
-    q_vs_pg_self()
     line_chart("mcts_iterations", "MCTS: iterations per guess", "UCT iterations per guess", [25, 100, 400], log=True)
     line_chart("mcts_determinizations", "MCTS: guesses of the hidden die", "guesses per decision", [1, 4, 16], log=True)
     line_chart("mcts_c", "MCTS: exploration constant c", "c", [0.5, 1.4, 3.0])
