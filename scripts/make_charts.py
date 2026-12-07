@@ -73,11 +73,11 @@ def bot_bars(ax, data, labels):
     zero_line(ax)
 
 
-def bar_chart(name, title, labels=None, show_exploit=True):
+def bar_chart(name, title, labels=None, show_exploit=True, figsize=(9, 3.6), legend_y=-0.1):
     data = load(name)
     labels = labels or list(data)
     if show_exploit:
-        fig, (a1, a2) = plt.subplots(1, 2, figsize=(9, 3.6), gridspec_kw={"width_ratios": [1, 1.7]})
+        fig, (a1, a2) = plt.subplots(1, 2, figsize=figsize, gridspec_kw={"width_ratios": [1, 1.7]})
         m = [ms(data[s], "exploitability")[0] for s in data]
         e = [ms(data[s], "exploitability")[1] for s in data]
         a1.bar(range(len(labels)), m, 0.55, yerr=e, capsize=3, color=INK, error_kw={"ecolor": WOOD})
@@ -91,7 +91,7 @@ def bar_chart(name, title, labels=None, show_exploit=True):
         fig, a2 = plt.subplots(figsize=(6.5, 3.6))
     bot_bars(a2, data, labels)
     a2.set_title("Score against each bot")
-    a2.legend(loc="upper center", bbox_to_anchor=(0.5, -0.1), ncol=3, fontsize=9)
+    a2.legend(loc="upper center", bbox_to_anchor=(0.5, legend_y), ncol=3, fontsize=9)
     fig.suptitle(title, x=0.01, ha="left", fontsize=13)
     fig.tight_layout()
     save(fig, name)
@@ -139,9 +139,11 @@ def pg_episodes():
 
 def training_curves():
     curves = json.load(open(os.path.join(ROOT, "results", "training_curves.json")))
-    style = {"pg_bluffer": (WOOD, "-"), "pg_mixed": (FELT, "-"), "pg_self": (INK, "-")}
-    names = {"pg_bluffer": "REINFORCE vs bluffer", "pg_mixed": "REINFORCE vs all bots",
-             "pg_self": "REINFORCE self-play"}
+    style = {"pg_bluffer": (WOOD, "-"), "pg_mixed": (FELT, "-"), "pg_self": (INK, "-"),
+             "nn_mixed": (FELT, "--"), "nn_self": (INK, "--")}
+    names = {"pg_bluffer": "table, vs bluffer", "pg_mixed": "table, vs all bots",
+             "pg_self": "table, self-play", "nn_mixed": "network, vs all bots",
+             "nn_self": "network, self-play"}
     fig, ax = plt.subplots(figsize=(6.5, 3.6))
     for k, pts in curves.items():
         c, ls = style[k]
@@ -150,7 +152,7 @@ def training_curves():
     ax.set_ylabel("exploitability (lower = safer)")
     ax.set_ylim(0, 1)
     ax.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda x, _: f"{int(x/1000)}k"))
-    ax.legend(fontsize=8.5, ncol=2, loc="lower left")
+    ax.legend(fontsize=8.5, ncol=1, loc="upper right")
     ax.set_title("Exploitability during training")
     fig.tight_layout()
     save(fig, "training_curves")
@@ -185,6 +187,9 @@ def main():
     pg_episodes()
     training_curves()
     train_opponent()
+    bar_chart("nn_vs_table", "Same REINFORCE rule: table vs neural network (400,000 hands)",
+              ["table\nself-play", "network\nself-play", "table\nvs bots", "network\nvs bots"],
+              figsize=(12, 4.2), legend_y=-0.22)
     bar_chart("pg_baseline", "REINFORCE self-play: baseline on or off", ["with baseline", "without"])
     bar_chart("pg_lr", "REINFORCE self-play: learning rate", ["0.01", "0.1", "0.5"])
     line_chart("mcts_iterations", "MCTS: iterations per guess", "UCT iterations per guess", [25, 100, 400], log=True)

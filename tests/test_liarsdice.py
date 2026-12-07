@@ -11,6 +11,7 @@ from liarsdice.game import (LEGAL, LIAR, NUM_MASKS, action_name, claim_true, is_
                             liar_payoff, play_hand, to_move)
 from liarsdice.mcts import DeterminizedMCTS                   # noqa: E402
 from liarsdice.policy import TabularPolicy                    # noqa: E402
+from liarsdice.nn_reinforce import FEATS, NeuralReinforce
 from liarsdice.reinforce import Reinforce                     # noqa: E402
 
 
@@ -104,3 +105,18 @@ def test_mcts_belief_reads_bids():
     rng = np.random.default_rng(0)
     small = DeterminizedMCTS(n_determinizations=2, iterations=30, belief="model")
     assert small(2, 1 << 3, rng) in LEGAL[1 << 3]
+
+
+def test_network_features_and_policy():
+    assert FEATS.shape == (6, 4096, 18)
+    assert FEATS[2, 0, 2] == 1 and FEATS[2, 0].sum() == 1          # holding a 3, no bids yet
+    assert FEATS[0, 1 << 3, 6 + 3] == 1                             # bid "one 4" made
+    pol = NeuralReinforce(seed=0).policy()
+    assert np.allclose(pol.probs.sum(axis=2), 1.0)
+    assert pol.probs[0, 0, LIAR] == 0                              # Liar is illegal on the opening move
+
+
+def test_network_learns_to_beat_bot():
+    b = bots.preset("bluffer")
+    n = NeuralReinforce(seed=0).train(b, 20_000)
+    assert ev.head_to_head(n.policy(), b) > ev.head_to_head(TabularPolicy.uniform(), b) + 0.5

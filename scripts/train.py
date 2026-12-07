@@ -20,6 +20,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from liarsdice import bots, evaluate as ev                      # noqa: E402
 from liarsdice.mcts import DeterminizedMCTS                     # noqa: E402
 from liarsdice.policy import TabularPolicy                      # noqa: E402
+from liarsdice.nn_reinforce import NeuralReinforce, train_selfplay_averaged
 from liarsdice.reinforce import Reinforce                       # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
@@ -68,6 +69,38 @@ def main():
         print(f"trained {name:11s} {episodes:>9,} hands in {time.time() - t:6.1f}s")
         results["agents"][name] = {"description": desc, "episodes": episodes}
 
+    # ---- the same REINFORCE rule with a small neural network instead of a table ----
+    def nn_log(net, curve):
+        curve.append({"episodes": net.episodes, "exploitability": ev.exploitability(net.policy())})
+
+    t = time.time()
+    net = NeuralReinforce(lr=0.005, seed=args.seed, name="nn_self")
+    curves["nn_self"] = []
+    pol = train_selfplay_averaged(net, int(400_000 * k), start=int(100_000 * k), every=max(1000, int(10_000 * k)),
+                                  callback=lambda n: nn_log(n, curves["nn_self"]))
+    pol.name = "nn_self"
+    net.save(os.path.join(ROOT, "models", "nn_self_network.npz"))
+    net.export_weights_json(os.path.join(ROOT, "exports", "nn_self_network.json"))
+    print(f"trained nn_self     {net.episodes:>9,} hands in {time.time() - t:6.1f}s  ({net.n_parameters():,} weights)")
+    results["agents"]["nn_self"] = {"description": "REINFORCE neural net, self-play, strategy averaged over checkpoints",
+                                    "episodes": net.episodes, "weights": net.n_parameters()}
+    policies["nn_self"] = pol
+
+    t = time.time()
+    net = NeuralReinforce(lr=0.005, seed=args.seed, name="nn_mixed")
+    curves["nn_mixed"] = []
+    net.train(mixed, int(400_000 * k), callback=lambda n: nn_log(n, curves["nn_mixed"]),
+              callback_every=max(1000, int(20_000 * k)))
+    pol = net.policy("nn_mixed")
+    net.save(os.path.join(ROOT, "models", "nn_mixed_network.npz"))
+    print(f"trained nn_mixed    {net.episodes:>9,} hands in {time.time() - t:6.1f}s")
+    results["agents"]["nn_mixed"] = {"description": "REINFORCE neural net trained vs all three bots",
+                                     "episodes": net.episodes, "weights": net.n_parameters()}
+    policies["nn_mixed"] = pol
+    for name in ("nn_self", "nn_mixed"):
+        policies[name].save_npz(os.path.join(ROOT, "models", f"{name}.npz"))
+        policies[name].export_json(os.path.join(ROOT, "exports", f"{name}.json"))
+
     for n, p in opp.items():
         policies["bot_" + n] = p
     policies["random"] = TabularPolicy.uniform()
@@ -82,7 +115,7 @@ def main():
         row["vs_random"] = ev.head_to_head(pol, policies["random"])
 
     # head-to-head matrix between the learned agents (exact)
-    learned = list(runs)
+    learned = list(runs) + ["nn_self", "nn_mixed"]
     results["h2h_matrix"] = {a: {b: (ev.head_to_head(policies[a], policies[b]) if a != b else 0.0)
                                   for b in learned} for a in learned}
 

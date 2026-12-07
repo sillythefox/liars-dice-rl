@@ -20,7 +20,23 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from liarsdice import bots, evaluate as ev           # noqa: E402
 from liarsdice.mcts import DeterminizedMCTS          # noqa: E402
+from liarsdice.nn_reinforce import NeuralReinforce, train_selfplay_averaged  # noqa: E402
 from liarsdice.reinforce import Reinforce            # noqa: E402
+
+
+class AveragedSelfPlayNet:
+    """Neural-net REINFORCE in self-play, scored on its strategy averaged over checkpoints."""
+
+    def __init__(self, seed):
+        self.net = NeuralReinforce(lr=0.005, seed=seed)
+        self._policy = None
+
+    def train(self, opponent, episodes):
+        self._policy = train_selfplay_averaged(self.net, episodes, start=episodes // 4)
+        return self
+
+    def policy(self):
+        return self._policy
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 OPP = {n: bots.preset(n) for n in bots.PRESETS}
@@ -34,6 +50,11 @@ EXPERIMENTS = {
                     [(f"{n:,}", lambda s, n=n: (Reinforce(seed=s), "self", n)) for n in (20_000, 100_000, 300_000, 1_000_000)]),
     "train_opponent": ("Who you train against: does it generalise to other opponents? (REINFORCE)",
                        [(o, lambda s, o=o: (Reinforce(seed=s), o, 400_000)) for o in ("bluffer", "honest", "caller", "mixed", "self")]),
+    "nn_vs_table": ("Same REINFORCE rule, table vs neural network (400,000 hands each)",
+                    [("table, self-play", lambda s: (Reinforce(seed=s), "self", 400_000)),
+                     ("network, self-play", lambda s: (AveragedSelfPlayNet(s), "self", 400_000)),
+                     ("table, vs all bots", lambda s: (Reinforce(seed=s), "mixed", 400_000)),
+                     ("network, vs all bots", lambda s: (NeuralReinforce(lr=0.005, seed=s), "mixed", 400_000))]),
     "pg_baseline": ("REINFORCE with vs without a baseline (self-play)",
                     [(f"baseline={b}", lambda s, b=b: (Reinforce(baseline=b, seed=s), "self", 500_000)) for b in (True, False)]),
     "pg_lr": ("REINFORCE: learning rate (self-play)",

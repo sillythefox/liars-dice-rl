@@ -284,5 +284,249 @@
    "exploitability": 0.24826608797593225,
    "vs_train_opponent": 0.31273284038612753
   }
+ ],
+ "nn_self": [
+  {
+   "episodes": 10000,
+   "exploitability": 0.17606832650299592
+  },
+  {
+   "episodes": 20000,
+   "exploitability": 0.21928144689492637
+  },
+  {
+   "episodes": 30000,
+   "exploitability": 0.40095822990155894
+  },
+  {
+   "episodes": 40000,
+   "exploitability": 0.31203250499534907
+  },
+  {
+   "episodes": 50000,
+   "exploitability": 0.3955389228211177
+  },
+  {
+   "episodes": 60000,
+   "exploitability": 0.4221030685435476
+  },
+  {
+   "episodes": 70000,
+   "exploitability": 0.4593468199365931
+  },
+  {
+   "episodes": 80000,
+   "exploitability": 0.314111763114877
+  },
+  {
+   "episodes": 90000,
+   "exploitability": 0.2793357585896114
+  },
+  {
+   "episodes": 100000,
+   "exploitability": 0.20319953491214138
+  },
+  {
+   "episodes": 110000,
+   "exploitability": 0.2618273570999827
+  },
+  {
+   "episodes": 120000,
+   "exploitability": 0.31827942795285974
+  },
+  {
+   "episodes": 130000,
+   "exploitability": 0.2549742518524943
+  },
+  {
+   "episodes": 140000,
+   "exploitability": 0.46535962262914
+  },
+  {
+   "episodes": 150000,
+   "exploitability": 0.44505403193503373
+  },
+  {
+   "episodes": 160000,
+   "exploitability": 0.3742679459775535
+  },
+  {
+   "episodes": 170000,
+   "exploitability": 0.3538845506786701
+  },
+  {
+   "episodes": 180000,
+   "exploitability": 0.3071192555116521
+  },
+  {
+   "episodes": 190000,
+   "exploitability": 0.25815860948495256
+  },
+  {
+   "episodes": 200000,
+   "exploitability": 0.24192997158665627
+  },
+  {
+   "episodes": 210000,
+   "exploitability": 0.2697576583787676
+  },
+  {
+   "episodes": 220000,
+   "exploitability": 0.3024321856254223
+  },
+  {
+   "episodes": 230000,
+   "exploitability": 0.2619185608308964
+  },
+  {
+   "episodes": 240000,
+   "exploitability": 0.27438745546888815
+  },
+  {
+   "episodes": 250000,
+   "exploitability": 0.30643902840675347
+  },
+  {
+   "episodes": 260000,
+   "exploitability": 0.23765532452007582
+  },
+  {
+   "episodes": 270000,
+   "exploitability": 0.33914586791478585
+  },
+  {
+   "episodes": 280000,
+   "exploitability": 0.2658358417427227
+  },
+  {
+   "episodes": 290000,
+   "exploitability": 0.358740867969427
+  },
+  {
+   "episodes": 300000,
+   "exploitability": 0.36628269624836685
+  },
+  {
+   "episodes": 310000,
+   "exploitability": 0.434743637973474
+  },
+  {
+   "episodes": 320000,
+   "exploitability": 0.44254841631820185
+  },
+  {
+   "episodes": 330000,
+   "exploitability": 0.49586169120624257
+  },
+  {
+   "episodes": 340000,
+   "exploitability": 0.22483679591764366
+  },
+  {
+   "episodes": 350000,
+   "exploitability": 0.32792368027855057
+  },
+  {
+   "episodes": 360000,
+   "exploitability": 0.3714576754282084
+  },
+  {
+   "episodes": 370000,
+   "exploitability": 0.3458387433325949
+  },
+  {
+   "episodes": 380000,
+   "exploitability": 0.38500021809566654
+  },
+  {
+   "episodes": 390000,
+   "exploitability": 0.4096689962023774
+  },
+  {
+   "episodes": 400000,
+   "exploitability": 0.39291256669269997
+  }
+ ],
+ "nn_mixed": [
+  {
+   "episodes": 20000,
+   "exploitability": 0.45022565672781456
+  },
+  {
+   "episodes": 40000,
+   "exploitability": 0.48157626565192774
+  },
+  {
+   "episodes": 60000,
+   "exploitability": 0.4019743324266253
+  },
+  {
+   "episodes": 80000,
+   "exploitability": 0.38881499312106405
+  },
+  {
+   "episodes": 100000,
+   "exploitability": 0.3972983625693766
+  },
+  {
+   "episodes": 120000,
+   "exploitability": 0.36966734257002687
+  },
+  {
+   "episodes": 140000,
+   "exploitability": 0.4234439555960607
+  },
+  {
+   "episodes": 160000,
+   "exploitability": 0.41611610873756694
+  },
+  {
+   "episodes": 180000,
+   "exploitability": 0.4128467719171112
+  },
+  {
+   "episodes": 200000,
+   "exploitability": 0.4131951769789846
+  },
+  {
+   "episodes": 220000,
+   "exploitability": 0.4173909098767413
+  },
+  {
+   "episodes": 240000,
+   "exploitability": 0.41631879847372544
+  },
+  {
+   "episodes": 260000,
+   "exploitability": 0.4188672563684028
+  },
+  {
+   "episodes": 280000,
+   "exploitability": 0.41737695942825875
+  },
+  {
+   "episodes": 300000,
+   "exploitability": 0.4070210671011168
+  },
+  {
+   "episodes": 320000,
+   "exploitability": 0.41892040399012453
+  },
+  {
+   "episodes": 340000,
+   "exploitability": 0.4173399475442848
+  },
+  {
+   "episodes": 360000,
+   "exploitability": 0.4222287002646692
+  },
+  {
+   "episodes": 380000,
+   "exploitability": 0.41816683128340476
+  },
+  {
+   "episodes": 400000,
+   "exploitability": 0.4165515298200022
+  }
  ]
 }

@@ -39,6 +39,34 @@
    },
    "vs_random": 0.7773684868701993
   },
+  "nn_self": {
+   "description": "REINFORCE neural net, self-play, strategy averaged over checkpoints",
+   "episodes": 400000,
+   "weights": 2061,
+   "exploitability": 0.3180367067803755,
+   "opening_bluff_rate": 0.16335966342417438,
+   "bluff_share": 0.2027768589854803,
+   "vs_bots": {
+    "bluffer": 0.4990035884296604,
+    "honest": 0.33458822785954184,
+    "caller": 0.41693103371883006
+   },
+   "vs_random": 0.7878556406052779
+  },
+  "nn_mixed": {
+   "description": "REINFORCE neural net trained vs all three bots",
+   "episodes": 400000,
+   "weights": 2061,
+   "exploitability": 0.4165515298200022,
+   "opening_bluff_rate": 0.3335347906847634,
+   "bluff_share": 0.448704176076868,
+   "vs_bots": {
+    "bluffer": 0.6306842473980352,
+    "honest": 0.2254130024592317,
+    "caller": 0.1851173589311483
+   },
+   "vs_random": 0.8186784050313561
+  },
   "bot_bluffer": {
    "description": "bluffer",
    "exploitability": 0.6808333333333332,
@@ -127,6 +155,18 @@
      "stderr": 0.020623485740340813,
      "win_rate": 0.3065,
      "hands": 2000
+    },
+    "nn_self": {
+     "mean": -0.537,
+     "stderr": 0.018867789927502744,
+     "win_rate": 0.2315,
+     "hands": 2000
+    },
+    "nn_mixed": {
+     "mean": -0.265,
+     "stderr": 0.021566642298466745,
+     "win_rate": 0.3675,
+     "hands": 2000
     }
    },
    "note": "sampled: mean payoff per hand +- stderr over `hands` hands"
@@ -136,17 +176,37 @@
   "pg_bluffer": {
    "pg_bluffer": 0.0,
    "pg_mixed": -0.47416966550660367,
-   "pg_self": -0.3429429213379699
+   "pg_self": -0.3429429213379699,
+   "nn_self": -0.361252348959018,
+   "nn_mixed": -0.38387656920338564
   },
   "pg_mixed": {
    "pg_bluffer": 0.47416966550660367,
    "pg_mixed": 0.0,
-   "pg_self": -0.12249843798404611
+   "pg_self": -0.12249843798404611,
+   "nn_self": 0.013428807897463218,
+   "nn_mixed": -0.05805284575750004
   },
   "pg_self": {
    "pg_bluffer": 0.3429429213379699,
    "pg_mixed": 0.12249843798404611,
-   "pg_self": 0.0
+   "pg_self": 0.0,
+   "nn_self": 0.06416401976812741,
+   "nn_mixed": 0.19961062777975228
+  },
+  "nn_self": {
+   "pg_bluffer": 0.361252348959018,
+   "pg_mixed": -0.013428807897463218,
+   "pg_self": -0.06416401976812741,
+   "nn_self": 0.0,
+   "nn_mixed": 0.16682029637860352
+  },
+  "nn_mixed": {
+   "pg_bluffer": 0.38387656920338564,
+   "pg_mixed": 0.05805284575750004,
+   "pg_self": -0.19961062777975228,
+   "nn_self": -0.16682029637860352,
+   "nn_mixed": 0.0
   }
  }
 }
