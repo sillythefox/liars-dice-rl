@@ -3,9 +3,7 @@ import { MCTS } from "./mcts.js";
 
 export const AGENTS = [
   { id: "pg_self", label: "REINFORCE, self-play", kind: "table" },
-  { id: "q_self", label: "Q-learning, self-play", kind: "table" },
-  { id: "q_mixed", label: "Q-learning, trained vs all three bots", kind: "table" },
-  { id: "q_bluffer", label: "Q-learning, trained vs the bluffer", kind: "table" },
+  { id: "pg_mixed", label: "REINFORCE, trained vs all three bots", kind: "table" },
   { id: "pg_bluffer", label: "REINFORCE, trained vs the bluffer", kind: "table" },
   { id: "mcts_model", label: "MCTS, reads the bids", kind: "mcts", belief: "model" },
   { id: "mcts_uniform", label: "MCTS, uniform guesses", kind: "mcts", belief: "uniform" },

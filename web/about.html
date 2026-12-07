@@ -12,7 +12,7 @@
 <body>
 <header class="top">
   <a class="mark" href="index.html">Liar's Dice, one die each</a>
-  <nav><a href="index.html">Play</a><a href="watch.html">Watch</a><a href="results.html">Results</a><a href="about.html" aria-current="page">About</a></nav>
+  <nav><a href="index.html">Play</a><a href="watch.html">Watch</a><a href="results.html">Results</a><a href="about.html" aria-current="page">About</a><a href="learned.html">What we learned</a></nav>
 </header>
 
 <main class="page">
@@ -54,7 +54,7 @@
     <code>liarsdice/game.py</code> and ported to <code>web/js/game.js</code> for this site.
   </p>
 
-  <h2>The three agents</h2>
+  <h2>The two agents</h2>
   <h3>Determinized MCTS (tree search)</h3>
   <p>
     Monte Carlo tree search needs to see the whole state, but the other die is hidden. So it guesses: pick
@@ -68,22 +68,16 @@
     opponent's claims would be if it held that die, using a simple bot that bluffs 30% of the time as a
     model of the opponent. On the Watch page the agent "MCTS, reads the bids" shows this guess every turn.
   </p>
-  <h3>Q-learning</h3>
-  <p>
-    Learns a value for every move in every information set from wins and losses, with &epsilon;-greedy
-    exploration (&epsilon; = 0.1, &alpha; = 0.05, no discount). The opponent counts as part of the
-    environment, so the "next state" is the agent's next turn after the opponent replies. We also tried
-    SARSA and Monte Carlo targets. At test time it always picks its highest-valued move.
-  </p>
   <h3>REINFORCE</h3>
   <p>
     A policy gradient method. It keeps a probability for every move (a softmax over learned scores) and
     after each hand pushes up the probability of the moves it made if it won and down if it lost, minus a
-    running average of results (the baseline). Because it learns probabilities, it can bluff some of the
-    time instead of always or never.
+    running average of results (the baseline). Because it learns probabilities, it is able to bluff some
+    of the time instead of always or never, although most of its moves still end up nearly fixed.
   </p>
   <p>
-    The learners practise against three scripted bots or against themselves. The bots differ only in two
+    We first also built a Q-learning agent, but dropped it to keep the project focused on one learning
+    method we could explain fully. REINFORCE practises against three scripted bots or against themselves. The bots differ only in two
     numbers: the bluffer bluffs 60% of the time and calls 30% of uncertain claims, the honest bot 5% and
     80%, and the caller 20% and 95%.
   </p>
@@ -92,7 +86,6 @@
   <ul>
     <li>The dice rolls, and the opponent's hidden die.</li>
     <li>MCTS samples guesses of the hidden die and uses random playouts.</li>
-    <li>Q-learning explores with random moves during training.</li>
     <li>REINFORCE and the bots choose moves at random from their probabilities.</li>
   </ul>
 
@@ -109,15 +102,15 @@
   <h2>Results</h2>
   <p>The full table and a chart for every experiment are on the <a href="results.html">Results</a> page. In short:</p>
   <ol>
-    <li><b>RL beats the opponent it trains against almost perfectly.</b> Q-learning trained on the bluffer
-      wins 0.666 per hand against it; the best possible is 0.681.</li>
-    <li><b>That makes it easy to beat.</b> The agents trained on bots have exploitability 0.76 to 0.86. A
+    <li><b>RL learns to beat the opponents it trains against.</b> REINFORCE trained on all three bots wins
+      0.61, 0.53 and 0.62 per hand against them; the best possible is 0.68, 0.56 and 0.62.</li>
+    <li><b>That makes it easy to beat.</b> The agents trained on bots have exploitability 0.83 to 0.86. A
       random player is 0.88.</li>
     <li><b>Self-play is safer but wins less.</b> REINFORCE self-play is the hardest to exploit (0.25), but
       it wins only 0.22 to 0.31 per hand against the bots.</li>
-    <li><b>Bluffing has to be random to be safe.</b> In self-play, greedy Q-learning ends up at
-      exploitability 0.43 and REINFORCE at 0.27 over 3 seeds. Q-learning's bluffs follow a fixed pattern,
-      and during self-play training its exploitability jumps between 0.22 and 0.61 instead of settling.</li>
+    <li><b>It learns to bluff, mostly in a fixed pattern.</b> Self-play REINFORCE bluffs on a third of its
+      opening bids, but usually the same bluff with the same die. It mixes its moves only in some spots,
+      which is why it is still beatable.</li>
     <li><b>Plain MCTS ignores what the claims say.</b> With uniform guesses it calls Liar too often and loses
       to the honest bot (&minus;0.24 per hand averaged over 8 seeds). Reading the claims brings it to
       +0.03, better in all 8 seeds. More iterations or more guesses barely help, because they do not change
@@ -126,11 +119,8 @@
 
   <h3>What each tweak did</h3>
   <ul>
-    <li><b>More training</b> (Q-learning vs bluffer): score levels off at 100,000 hands; exploitability does not drop.</li>
-    <li><b>Training opponent:</b> each bot is best beaten by the agent trained on it; training on all three is within 0.06 everywhere.</li>
-    <li><b>Q-learning vs SARSA vs Monte Carlo:</b> the first two tie; Monte Carlo is noisier and worse against the honest bot.</li>
-    <li><b>Learning rate &alpha;:</b> 0.05 is best; 0.01 too slow, 0.5 unstable.</li>
-    <li><b>Exploration &epsilon;:</b> no effect, since the game is small enough that everything gets visited.</li>
+    <li><b>More self-play training:</b> exploitability drops from 0.65 (20,000 hands) to 0.25 (1,000,000).</li>
+    <li><b>Training opponent:</b> training on all three bots is best or near best against each; training only on the bluffer collapses against the honest bot (0.03) and even does worse against the bluffer than the mixed agent.</li>
     <li><b>REINFORCE baseline:</b> same average behaviour, but 14 times less spread between seeds.</li>
     <li><b>REINFORCE learning rate:</b> 0.1 is best; 0.5 swings around in self-play.</li>
     <li><b>MCTS iterations, guesses, c:</b> 25 iterations is too few; past 100, nothing changes much.</li>
@@ -179,14 +169,14 @@ Score: pg_self 2 - 0 mcts</pre>
 <pre>pip install -r requirements.txt
 python -m pytest -q                          # 14 tests
 python scripts/train.py                      # retrain all agents
-python scripts/run_experiments.py --seeds 3  # the 12 tweak experiments
+python scripts/run_experiments.py --seeds 3  # the 8 tweak experiments
 python scripts/make_charts.py                # charts for this site (needs matplotlib)
 python scripts/play.py --play pg_self        # play in the terminal
 python -m http.server                        # then open localhost:8000/web/</pre>
 
   <h2>References</h2>
   <ul>
-    <li>R. Sutton and A. Barto, <i>Reinforcement Learning: An Introduction</i>, 2nd ed., 2018. Q-learning, SARSA, Monte Carlo control and REINFORCE.</li>
+    <li>R. Sutton and A. Barto, <i>Reinforcement Learning: An Introduction</i>, 2nd ed., 2018. Policy gradients and REINFORCE (chapter 13).</li>
     <li>L. Kocsis and C. Szepesv&aacute;ri, "Bandit based Monte-Carlo Planning", ECML 2006. UCT.</li>
     <li>P. Cowling, E. Powley and D. Whitehouse, "Information Set Monte Carlo Tree Search", IEEE TCIAIG, 2012. Determinization and strategy fusion.</li>
     <li>T. Neller and M. Lanctot, "An Introduction to Counterfactual Regret Minimization", 2013. Liar's Dice as a standard imperfect-information game.</li>
@@ -194,9 +184,9 @@ python -m http.server                        # then open localhost:8000/web/</pr
 
   <h2>Who did what</h2>
   <p>
-    <b>Yadanshee Parikh:</b> the game engine, scripted bots, determinized MCTS, Q-learning (with SARSA and
-    Monte Carlo targets), REINFORCE, exact evaluation and exploitability, training script, experiment
-    runner, terminal demo and the first README.
+    <b>Yadanshee Parikh:</b> the game engine, scripted bots, determinized MCTS, REINFORCE, exact evaluation
+    and exploitability, training script, experiment runner, terminal demo, the first README, the move to
+    REINFORCE only (with the new training experiments) and the What we learned page.
   </p>
   <p>
     <b>Nirupam:</b> ran the experiments and made the charts, changed MCTS to read the opponent's claims

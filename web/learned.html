@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What we learned</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="mark" href="index.html">Liar's Dice, one die each</a>
+  <nav><a href="index.html">Play</a><a href="watch.html">Watch</a><a href="results.html">Results</a><a href="about.html">About</a><a href="learned.html" aria-current="page">What we learned</a></nav>
+</header>
+
+<main class="page">
+  <h1>What we learned</h1>
+  <p class="lede">
+    This is the project explained the way we'd explain it to a friend. No new results here, just what we
+    actually understood from building it, including the parts that surprised us.
+  </p>
+
+  <h2>Every "Liar!" is a bet</h2>
+  <p>
+    The first thing that clicked for us: you can never see the other die, so you never <i>know</i> if a
+    claim is true. Say you hold a 2 and the other player says "one 4". That claim is only true if they
+    have a 4. You can't check, so calling Liar is a bet.
+  </p>
+  <p>
+    And whether it's a good bet depends on <b>who</b> you're playing. Against our honest bot, someone who
+    says "one 4" really has a 4 about 95% of the time, so calling Liar loses almost always. Against the
+    bluffer it's more like 40%, so calling Liar is the right move. Same situation, same die, opposite
+    answer. That's basically the whole game: guessing what the other person's claims really mean.
+  </p>
+  <p>
+    So a "good move" just means the move that wins the most <b>on average</b> over lots of hands. You can
+    make the right call and still lose one hand. That's why all our scores are "points per hand",
+    averaged over thousands of hands.
+  </p>
+
+  <h2>How REINFORCE learns</h2>
+  <p>
+    REINFORCE keeps a probability for every move in every situation. Something like: holding a 2, after
+    "one 4", call Liar 50%, raise to "one 5" 30%, raise to "two 2s" 20%. It plays a whole hand, picking
+    moves using those probabilities. Then:
+  </p>
+  <ul>
+    <li>If it <b>won</b>, every move it made that hand becomes a little more likely.</li>
+    <li>If it <b>lost</b>, every move it made becomes a little less likely.</li>
+  </ul>
+  <p>
+    Do that a million times and the moves that tend to win end up with high probability. Nobody tells it
+    what a bluff is. It only ever sees +1 or −1 at the end of a hand.
+  </p>
+  <p>
+    The "gradient" part is just the direction to nudge the probabilities so the average reward goes up.
+    One trick that mattered a lot for us is the <b>baseline</b>: instead of judging a hand as +1 or −1,
+    it judges it as "better or worse than usual". Same learning on average, way less random jumping
+    around. Without it, our three training runs ended up all over the place (exploitability 0.33 with a
+    big spread); with it, they all landed near 0.27.
+  </p>
+
+  <h2>Did it actually learn to bluff?</h2>
+  <p>
+    Yes, but not the way we first expected. Our self-play agent bluffs on about a third of its opening
+    bids. For example, holding a 2 it opens with "two 2s", which it can't back up on its own. It does
+    that because over a million hands, that bid won more often than the honest one.
+  </p>
+  <p>
+    What it mostly <i>didn't</i> learn is to bluff <b>randomly</b>. With a given die in a given spot, it
+    usually does the same thing every time. So if you played it long enough, you'd notice "whenever it
+    has a 2, it opens with two 2s" and you could punish that. It does mix its moves in a few tricky spots,
+    just not most of them. Honestly, that's the most important thing we learned: being predictable is what
+    gets you beaten, and a safe bluff has to be one the other person can't see coming.
+  </p>
+
+  <h2>Exploitability, or "how badly could a smart player beat it?"</h2>
+  <p>
+    Winning against our three bots only tells you how an agent does against <i>those</i> bots. So we also
+    asked: if someone knew exactly how our agent plays (but still couldn't see its die), how much could
+    they win per hand? That number is the exploitability. 0 means nobody can beat it on average.
+  </p>
+  <p>
+    Because our game is tiny (one die each), we could work this out exactly by checking every possible
+    situation. That's also why we used tables instead of a neural network: there are only about 25,000
+    situations, so every one gets its own exact numbers.
+  </p>
+  <p>
+    The tradeoff we kept seeing: agents trained against the bots beat them well (0.61, 0.53 and 0.62 per
+    hand, close to the best possible), but they're very easy to exploit (0.83 or more, almost as bad as
+    random at 0.88). The self-play agent wins less against each bot, but it's the hardest to exploit
+    (0.25). Getting good at beating one kind of player makes you predictable to everyone else.
+  </p>
+
+  <h2>How MCTS thinks, and the mistake it made</h2>
+  <p>
+    MCTS is the search method from class: try a move, play the rest of the game out randomly a bunch of
+    times, and see how often that move wins. The problem is it needs to see the whole game, and here one
+    die is hidden. So it guesses the hidden die, searches as if the guess were true, and repeats that for
+    8 different guesses.
+  </p>
+  <p>
+    The original version guessed every die equally likely. That sounds fair, but it means it completely
+    ignored what the other player said. If you say "one 4", MCTS still thought you only had a 1 in 6
+    chance of holding a 4, so it called Liar way too often. Against the honest bot it lost 0.24 per hand.
+    Giving it more search time barely helped, because the problem wasn't the search, it was the guess.
+  </p>
+  <p>
+    The fix was to make guesses that match the claims more likely: if you said "one 4", guess that you
+    have a 4 more often. That took it from −0.24 to +0.03 against the honest bot, better in all 8 runs.
+    Calling Liar in that "holding a 2, facing one 4" spot dropped from 64% of its search to 24%.
+  </p>
+  <p>
+    What it still can't do is bluff on purpose. Each search pretends it knows your die, so in its head
+    there's never a reason to lie. That's a known problem with this kind of search, called strategy fusion.
+  </p>
+
+  <h2>Things that surprised us</h2>
+  <ul>
+    <li><b>Training on more types of opponents was better even against each one.</b> The agent trained only
+      on the bluffer scored 0.53 against the bluffer, while the one trained on all three bots scored 0.61
+      against the bluffer. Our best guess is that REINFORCE got stuck: once a move's probability drops close
+      to zero, it basically never tries it again, so it never finds out that move was good. Different
+      opponents kept it trying more things.</li>
+    <li><b>Training only on the bluffer was terrible against an honest player</b> (0.03 per hand). It learned
+      "call Liar a lot", which is exactly the wrong habit against someone who tells the truth.</li>
+    <li><b>Self-play needs a lot of hands.</b> Exploitability went 0.65 (20,000 hands), 0.36 (100,000), and
+      only reached 0.25 at a million. Each update is a small nudge based on one noisy hand.</li>
+    <li><b>A big learning rate made self-play swing around.</b> At 0.5, both sides kept overreacting to each
+      other and exploitability ended at 0.57, worse than the 0.27 we got with 0.1.</li>
+    <li><b>We dropped Q-learning.</b> We built it first, but we decided to focus on one learning method we
+      could explain end to end, plus the search method from class.</li>
+  </ul>
+
+  <h2>What we'd do next</h2>
+  <ul>
+    <li><b>Bluff more randomly.</b> Methods built for hidden-information games, like the ones poker AIs use,
+      aim for strategies that nobody can exploit. That's the natural next step.</li>
+    <li><b>Play more of the real game.</b> Real Liar's Dice has five dice each. Tables wouldn't fit anymore, so
+      we'd need a neural network to fill in situations it has never seen.</li>
+    <li><b>Test against people.</b> Our bots follow two fixed numbers. Real players change their style
+      mid-game, which none of our tests covered.</li>
+  </ul>
+
+  <h2>The words we use</h2>
+  <ul>
+    <li><b>Bluff:</b> a claim your own die doesn't back up.</li>
+    <li><b>Points per hand:</b> average result over many hands. +1 means you win every hand.</li>
+    <li><b>Exploitability:</b> how much a player who knows your habits could win per hand against you.</li>
+    <li><b>Self-play:</b> the agent learns by playing against itself.</li>
+    <li><b>Baseline:</b> judging a hand as better or worse than usual instead of just win or lose.</li>
+    <li><b>Determinization:</b> guessing the hidden die and then searching as if you could see it.</li>
+  </ul>
+</main>
+
+<footer>
+  Yadanshee Parikh and Nirupam &middot; CSE 352, Fall 2026 &middot;
+  <a href="https://github.com/sillythefox/liars-dice-rl">code on GitHub</a>
+</footer>
+</body>
+</html>

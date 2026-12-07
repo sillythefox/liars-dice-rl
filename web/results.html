@@ -12,7 +12,7 @@
 <body>
 <header class="top">
   <a class="mark" href="index.html">Liar's Dice, one die each</a>
-  <nav><a href="index.html">Play</a><a href="watch.html">Watch</a><a href="results.html" aria-current="page">Results</a><a href="about.html">About</a></nav>
+  <nav><a href="index.html">Play</a><a href="watch.html">Watch</a><a href="results.html" aria-current="page">Results</a><a href="about.html">About</a><a href="learned.html">What we learned</a></nav>
 </header>
 
 <main class="page">
@@ -30,10 +30,8 @@
       <tr><th>Agent</th><th>Exploitability</th><th>vs bluffer</th><th>vs honest</th><th>vs caller</th><th>Opening bluffs</th></tr>
     </thead>
     <tbody>
-      <tr><td>Q-learning, trained vs bluffer</td><td class="n">0.755</td><td class="n"><b>0.666</b></td><td class="n">0.382</td><td class="n">0.396</td><td class="n">0.17</td></tr>
-      <tr><td>Q-learning, trained vs all 3 bots</td><td class="n">0.782</td><td class="n">0.624</td><td class="n"><b>0.557</b></td><td class="n"><b>0.595</b></td><td class="n">0.00</td></tr>
-      <tr><td>Q-learning, self-play</td><td class="n">0.333</td><td class="n">0.489</td><td class="n">0.173</td><td class="n">0.208</td><td class="n">0.33</td></tr>
       <tr><td>REINFORCE, trained vs bluffer</td><td class="n">0.856</td><td class="n">0.540</td><td class="n">0.060</td><td class="n">0.210</td><td class="n">0.00</td></tr>
+      <tr><td>REINFORCE, trained vs all 3 bots</td><td class="n">0.833</td><td class="n"><b>0.613</b></td><td class="n"><b>0.534</b></td><td class="n"><b>0.618</b></td><td class="n">0.00</td></tr>
       <tr><td>REINFORCE, self-play</td><td class="n"><b>0.248</b></td><td class="n">0.313</td><td class="n">0.224</td><td class="n">0.263</td><td class="n">0.33</td></tr>
       <tr><td>MCTS, uniform guesses (8 &times; 200)<sup>*</sup></td><td>n/a</td><td class="n">0.29</td><td class="n">&minus;0.24</td><td class="n">&minus;0.14</td><td>n/a</td></tr>
       <tr><td>MCTS, guesses weighted by bids (8 &times; 200)<sup>*</sup></td><td>n/a</td><td class="n">0.29</td><td class="n">0.03</td><td class="n">0.07</td><td>n/a</td></tr>
@@ -51,20 +49,21 @@
 
   <h2>Tweak experiments</h2>
   <p>
-    Each experiment changes one setting and keeps the rest at the defaults. Learned agents were trained
+    Each experiment changes one setting and keeps the rest at the defaults. REINFORCE agents were trained
     with 3 seeds and the MCTS ones were run with 8 (they are cheap and noisier). Bars and points are
     means; error bars are one standard deviation across seeds. The raw numbers are in
     <code>results/exp_*.csv</code> and the charts come from <code>scripts/make_charts.py</code>.
   </p>
 
   <div class="chart">
-    <img src="charts/q_episodes.png" alt="Line chart: Q-learning score against the bluffer and exploitability as training grows from 5,000 to 400,000 hands">
+    <img src="charts/pg_episodes.png" alt="Line chart: REINFORCE self-play exploitability falls from 0.65 at 20,000 hands to 0.25 at 1,000,000 hands">
     <div>
       <h3>How much training</h3>
-      <p>We trained Q-learning against the bluffer for 5,000 to 400,000 hands. Its score against the bluffer
-      rose from 0.53 to 0.67 and then stopped at 100,000 hands, 0.01 short of the best possible 0.681.</p>
-      <p>Exploitability did not go down with it: it stays around 0.74 to 0.82. Training only teaches it
-      to punish the bluffer, and nothing in that training ever punishes its own habits.</p>
+      <p>We trained REINFORCE against itself for 20,000 to 1,000,000 hands. Exploitability went from 0.65 to
+      0.36 by 100,000 hands, stayed about the same at 300,000 (0.37, with a wide spread between seeds), and
+      reached 0.25 at 1,000,000.</p>
+      <p>Self-play keeps finding its own weak spots, because its opponent is itself. It just needs a lot of
+      hands, since each update is a small nudge based on a single noisy hand.</p>
     </div>
   </div>
 
@@ -72,62 +71,26 @@
     <img src="charts/training_curves.png" alt="Exploitability of the five trained agents during training">
     <div>
       <h3>Exploitability during training</h3>
-      <p>The three agents trained on bots are near 0.8 from the first checkpoint on and stay there. REINFORCE
-      self-play comes down smoothly and settles at 0.25. Q-learning self-play jumps between 0.22 and 0.61
-      from one checkpoint to the next; the 0.33 in the table is just where it happened to stop.</p>
-      <p>Greedy Q-learning in self-play keeps switching its single best move as the other side adapts, so
-      it never settles. REINFORCE changes its probabilities a little at a time, which lets it settle on a
-      mix.</p>
+      <p>The two agents trained on bots are above 0.8 from the first checkpoint and stay there. REINFORCE
+      self-play bounces around early (0.36 to 0.44) and then settles at 0.25.</p>
+      <p>Training against a fixed bot only teaches it to punish that bot, so nothing ever pushes its own
+      habits to become less predictable. In self-play, every habit it develops gets punished by its own
+      next version, so it slowly becomes harder to read.</p>
     </div>
   </div>
 
   <div class="chart">
-    <img src="charts/train_opponent.png" alt="Grid: Q-learning trained against each opponent, tested against each bot">
+    <img src="charts/train_opponent.png" alt="Grid: REINFORCE trained against each opponent, tested against each bot">
     <div>
       <h3>Who you train against</h3>
-      <p>Rows are the opponent Q-learning trained against (400,000 hands), columns the bot it was tested
-      against. Each column is won by the agent trained on that bot. Training on all three ("mixed") comes
-      within 0.06 of the best in every column, while training only on the bluffer drops to 0.44 against
-      the honest bot.</p>
-      <p>The bluffer lies 60% of the time, so the agent learns to call Liar a lot. Against an honest player
-      that is the wrong habit. Self-play scores much less against every bot but is about half as
-      exploitable (0.37 vs 0.78 to 0.81).</p>
-    </div>
-  </div>
-
-  <div class="chart">
-    <img src="charts/q_method.png" alt="Bar charts comparing Q-learning, SARSA and Monte Carlo targets">
-    <div>
-      <h3>Update rule: Q-learning, SARSA, Monte Carlo</h3>
-      <p>Q-learning and SARSA end up the same (0.674 and 0.675 against the bluffer). Monte Carlo is a
-      little worse against the bluffer (0.654) and clearly worse against the other two (0.37 vs 0.46
-      against honest), with bigger spread between seeds.</p>
-      <p>Monte Carlo learns from the final result of the whole hand, including later exploratory moves,
-      so its targets are noisier. The other two update from the next state's estimate, which averages
-      that noise out.</p>
-    </div>
-  </div>
-
-  <div class="chart">
-    <img src="charts/q_alpha.png" alt="Bar charts for Q-learning learning rates 0.01 to 0.5">
-    <div>
-      <h3>Learning rate alpha</h3>
-      <p>0.05 worked best (0.674 against the bluffer, 0.465 against honest). With 0.01 the agent had not
-      finished learning after 200,000 hands (0.619). With 0.5 the values jump around after every hand,
-      and the scores drop and vary a lot between seeds.</p>
-      <p>Alpha 0.5 has the lowest exploitability (0.74), but only because it learned the bluffer less
-      well, not because it plays more safely.</p>
-    </div>
-  </div>
-
-  <div class="chart">
-    <img src="charts/q_epsilon.png" alt="Bar charts for Q-learning exploration rates 0.01 to 0.5">
-    <div>
-      <h3>Exploration epsilon</h3>
-      <p>This barely mattered: every setting from 0.01 to 0.5 scores 0.674 to 0.677 against the bluffer.</p>
-      <p>The game is tiny and the bluffer itself plays randomly, so 200,000 hands reach every situation
-      many times even with almost no exploration. We evaluate the greedy policy, so the exploration moves
-      do not count against it at test time.</p>
+      <p>Rows are the opponent REINFORCE trained against (400,000 hands, 3 seeds), columns the bot it was
+      tested against. Training on all three ("mixed") is best or within 0.02 of the best in every column.
+      Training only on the bluffer falls apart against the others: 0.03 against the honest bot.</p>
+      <p>The surprise: the bluffer-trained agent also does worse against the bluffer itself (0.53) than the
+      mixed one (0.61). Our best explanation is that REINFORCE got stuck. Once a move's probability drops
+      close to zero it is almost never tried again, so the agent never finds out it was good. Meeting
+      different opponents kept it trying more moves. Self-play scores less against every bot but is far
+      harder to exploit (0.37 against 0.84 to 0.86).</p>
     </div>
   </div>
 
@@ -152,18 +115,6 @@
       seeds.</p>
       <p>In self-play both players change at once. Large steps make each side overreact to the other, so
       the policy keeps swinging instead of settling.</p>
-    </div>
-  </div>
-
-  <div class="chart">
-    <img src="charts/q_vs_pg_self.png" alt="Exploitability and opening bluff rate for Q-learning and REINFORCE in self-play">
-    <div>
-      <h3>Self-play: Q-learning vs REINFORCE</h3>
-      <p>With the same 500,000 self-play hands, REINFORCE is much harder to exploit (0.27 vs 0.43) and far
-      more consistent between seeds.</p>
-      <p>Q-learning plays its single best move, so for a given die it always bluffs or never does. Once
-      someone notices, the bluff is worthless. In a bluffing game the safe strategy has to be random,
-      and REINFORCE can learn probabilities directly.</p>
     </div>
   </div>
 
